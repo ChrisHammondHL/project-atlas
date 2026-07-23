@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "atlas-dashboard",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["scripts/api.py"],
+      "port": 7891
+    }
+  ]
+}
