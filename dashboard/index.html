@@ -1702,9 +1702,9 @@ function updateHeaderPills() {
   const totalPipeline = active.reduce((s,d)=>(s + (d.opportunity_gbp||0)),0);
   const weighted = active.reduce((s,d)=>(s + (d.opportunity_gbp||0)*(d.confidence||0)/100),0);
   const won = DEALS.filter(d=>d.stage==='WON').reduce((s,d)=>(s+(d.opportunity_gbp||0)),0);
-  document.getElementById('hdr-pipeline').textContent = fmtGbp(totalPipeline);
-  document.getElementById('hdr-weighted').textContent = fmtGbp(weighted);
-  document.getElementById('hdr-won').textContent = fmtGbp(won);
+  const elPipe = document.getElementById('hdr-pipeline'); if (elPipe) elPipe.textContent = fmtGbp(totalPipeline);
+  const elWt = document.getElementById('hdr-weighted'); if (elWt) elWt.textContent = fmtGbp(weighted);
+  const elWon = document.getElementById('hdr-won'); if (elWon) elWon.textContent = fmtGbp(won);
 }
 
 // ── Pipeline stats bar ───────────────────────────────────────────────────────
