@@ -24,7 +24,8 @@ app.secret_key = os.environ.get('ATLAS_SECRET_KEY', 'atlas-dev-secret-change-in-
 # role: 'manager' sees everything; 'rep' defaults to their own pipeline
 USERS = {
     # Managers
-    'chris':    {'password': generate_password_hash('Henri2026'), 'name': 'Chris Hammond',          'role': 'manager', 'rep': None},
+    'chris.hammond@henrilloyd.com': {'password': generate_password_hash('S14h-2ems-ach8!'), 'name': 'Chris Hammond', 'role': 'manager', 'rep': None},
+    'chris':    {'password': generate_password_hash('S14h-2ems-ach8!'), 'name': 'Chris Hammond',          'role': 'manager', 'rep': None},
     'manager2': {'password': generate_password_hash('Henri2026'), 'name': 'Manager 2',              'role': 'manager', 'rep': None},
     'manager3': {'password': generate_password_hash('Henri2026'), 'name': 'Manager 3',              'role': 'manager', 'rep': None},
     # Wholesale reps
