@@ -3586,6 +3586,15 @@ function buildPipelineStatusMap() {
   return map;
 }
 
+function buildPipelineDealMap() {
+  const map = {};
+  DEALS.forEach(d => {
+    const key = (d.account_name || d.org_name || '').toLowerCase().trim();
+    if (!map[key] || d.stage === 'WON') map[key] = d;
+  });
+  return map;
+}
+
 function renderOpportunities() {
   if (!ALL_DATA || !ALL_DATA.length) return;
   EST_OPP_MAP = buildEstOppMap();
@@ -3770,6 +3779,7 @@ function calcRangeFit(d) {
 
 // ── Org drawer ───────────────────────────────────────────────────────────────
 let _drawerOrg = null;
+let _drawerDeal = null;
 
 function openOrgDrawer(idxOrName) {
   const d = typeof idxOrName === 'number' ? _OPP_ROWS[idxOrName] : ALL_DATA.find(x => x.id === idxOrName || x.name === idxOrName);
@@ -3777,7 +3787,9 @@ function openOrgDrawer(idxOrName) {
   _drawerOrg = d;
   EST_OPP_MAP = buildEstOppMap();
   const pipeMap = buildPipelineStatusMap();
+  const dealMap = buildPipelineDealMap();
   const ps = pipeMap[(d.name || '').toLowerCase().trim()];
+  _drawerDeal = dealMap[(d.name || '').toLowerCase().trim()] || null;
   const estOpp = getEstOpp(d);
   const brands = (d.brands_stocked || []).filter(b => OVERLAP_BRANDS.has(b));
   const rf = calcRangeFit(d);
@@ -3943,10 +3955,22 @@ function openOrgDrawer(idxOrName) {
     </div>
   `;
 
-  // Pre-fill value with est. opp if available
-  if (estOpp) document.getElementById('dr-value').value = estOpp;
-  // Pre-fill stage if already in pipeline
-  if (ps) document.getElementById('dr-stage').value = ps;
+  // Pre-fill from existing deal if present, otherwise use estimated opportunity
+  if (_drawerDeal) {
+    document.getElementById('dr-stage').value = _drawerDeal.stage || 'PROSPECT';
+    document.getElementById('dr-account-type').value = _drawerDeal.account_type || 'NEW';
+    if (_drawerDeal.rep) document.getElementById('dr-rep').value = _drawerDeal.rep;
+    document.getElementById('dr-value').value = _drawerDeal.opportunity_gbp || _drawerDeal.potential_gbp || '';
+    if (_drawerDeal.margin_pct) document.getElementById('dr-margin').value = _drawerDeal.margin_pct;
+    if (_drawerDeal.close_target_date) document.getElementById('dr-close').value = _drawerDeal.close_target_date;
+    const conf = _drawerDeal.confidence ?? 20;
+    document.getElementById('dr-conf').value = conf;
+    document.getElementById('dr-conf-val').textContent = conf + '%';
+    if (_drawerDeal.notes) document.getElementById('dr-notes').value = _drawerDeal.notes;
+    if (_drawerDeal.next_action) document.getElementById('dr-action').value = _drawerDeal.next_action;
+  } else if (estOpp) {
+    document.getElementById('dr-value').value = estOpp;
+  }
 
   document.getElementById('org-drawer').classList.add('open');
   document.getElementById('org-drawer-overlay').classList.add('open');
@@ -3962,7 +3986,7 @@ async function saveDrawerDeal() {
     positioning:  d.positioning || '',
     stage:        document.getElementById('dr-stage').value,
     rep:          document.getElementById('dr-rep').value,
-    potential_gbp: parseInt(document.getElementById('dr-value').value) || 0,
+    opportunity_gbp: parseInt(document.getElementById('dr-value').value) || null,
     margin_pct:   parseFloat(document.getElementById('dr-margin').value) || null,
     confidence:   parseInt(document.getElementById('dr-conf').value) || 20,
     close_target_date: document.getElementById('dr-close').value || null,
@@ -3971,7 +3995,10 @@ async function saveDrawerDeal() {
     org_id:       d.id || null,
   };
   try {
-    const r = await fetch('/api/pipeline', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    const existingId = _drawerDeal && _drawerDeal.id;
+    const url = existingId ? `/api/pipeline/${existingId}` : '/api/pipeline';
+    const method = existingId ? 'PUT' : 'POST';
+    const r = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
     if (!r.ok) throw new Error(await r.text());
     closeOrgDrawer();
     await loadDeals();
