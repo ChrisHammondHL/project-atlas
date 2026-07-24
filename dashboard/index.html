@@ -2060,21 +2060,21 @@ function renderCEOView() {
     return repList.reduce((s, r) => s + repTarget(r), 0);
   }
 
-  // Get 90%+ confidence pipeline for a rep in this period
+  // Get 90%+ confidence pipeline for a rep in this period (WON always counts)
   function repCommitted(rep) {
     return DEALS.filter(d => {
       if (d.stage === 'LOST') return false;
       if (d.rep !== rep) return false;
-      if ((d.confidence || 0) < 90) return false;
       const closeMonth = (d.close_target_date || '').slice(0, 7);
-      return closeMonth === pk;
+      if (closeMonth !== pk) return false;
+      return d.stage === 'WON' || (d.confidence || 0) >= 90;
     });
   }
   function teamCommitted(repList) {
     return repList.flatMap(r => repCommitted(r));
   }
   function sumGbp(deals) {
-    return deals.reduce((s, d) => s + (d.opportunity_gbp || 0), 0);
+    return deals.reduce((s, d) => s + (d.opportunity_gbp || d.potential_gbp || 0), 0);
   }
 
   function renderChannelCard(elId, repList, label, teamSentinel) {
