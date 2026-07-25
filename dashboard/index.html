@@ -736,6 +736,12 @@ tr:hover td { background: var(--card); }
 .drawer-kpi-val.gold { color: #C9A84C; }
 .drawer-add-btn { width: 100%; padding: 12px; background: #C9A84C; color: #0a1628; font-size: 14px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; margin-top: 8px; }
 .drawer-add-btn:hover { background: #d4b055; }
+.dr-label { font-size:10px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+.dr-field { width:100%; height:36px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:6px; color:#fff; font-size:13px; padding:0 10px; box-sizing:border-box; font-family:inherit; }
+.dr-field::placeholder { color:rgba(255,255,255,0.3); }
+.dr-field:focus { outline:none; border-color:rgba(255,255,255,0.3); }
+select.dr-field { appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:28px; cursor:pointer; }
+select.dr-field option { background:#0F2038; color:#fff; }
 .brand-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .brand-tag { font-size: 11px; padding: 3px 10px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); }
 .rf-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
@@ -985,6 +991,11 @@ thead tr { border-bottom-color: var(--border) !important; }
 .drawer-kpi-val.gold { color: var(--accent) !important; }
 .drawer-add-btn { background: var(--text) !important; color: #fff !important; }
 .drawer-add-btn:hover { background: #333 !important; }
+.dr-label { color: var(--text-muted) !important; }
+.dr-field { background: var(--card2) !important; border-color: var(--border) !important; color: var(--text) !important; }
+.dr-field::placeholder { color: var(--text-muted) !important; }
+select.dr-field { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
+select.dr-field option { background: var(--card) !important; color: var(--text) !important; }
 .sales-fy-label { color: var(--accent) !important; }
 .sales-fy-row { background: var(--surface2) !important; }
 .sales-fy-orders { color: var(--text-muted) !important; }
@@ -3934,16 +3945,16 @@ function openOrgDrawer(idxOrName) {
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Account type</div>
-            <select id="dr-account-type" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;">
+            <div class="dr-label">Account type</div>
+            <select id="dr-account-type" class="dr-field">
               <option value="NEW">New Account</option>
               <option value="EXISTING">Existing Account</option>
               <option value="LAPSED">Lapsed Account</option>
             </select>
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Stage</div>
-            <select id="dr-stage" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;">
+            <div class="dr-label">Stage</div>
+            <select id="dr-stage" class="dr-field">
               <option value="PROSPECT">Prospect</option>
               <option value="QUALIFIED">Qualified</option>
               <option value="PROPOSAL">Proposal</option>
@@ -3953,8 +3964,8 @@ function openOrgDrawer(idxOrName) {
             </select>
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Sales rep</div>
-            <select id="dr-rep" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;">
+            <div class="dr-label">Sales rep</div>
+            <select id="dr-rep" class="dr-field">
               <option value="">— Select rep —</option>
               <option value="James Tinkler">James Tinkler</option>
               <option value="Lars-Erik Heibek">Lars-Erik Heibek</option>
@@ -3965,32 +3976,32 @@ function openOrgDrawer(idxOrName) {
             </select>
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Opportunity value £</div>
-            <input id="dr-value" type="number" placeholder="e.g. 28000" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;">
+            <div class="dr-label">Deal value £</div>
+            <input id="dr-value" type="number" placeholder="e.g. 28000" class="dr-field">
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Margin %</div>
-            <input id="dr-margin" type="number" placeholder="e.g. 45" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;">
+            <div class="dr-label">Margin %</div>
+            <input id="dr-margin" type="number" placeholder="e.g. 45" class="dr-field">
           </div>
           <div>
-            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Target close</div>
-            <input id="dr-close" type="date" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;">
+            <div class="dr-label">Target close</div>
+            <input id="dr-close" type="date" class="dr-field">
           </div>
         </div>
         <div>
-          <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Confidence</div>
+          <div class="dr-label">Confidence</div>
           <div style="display:flex;align-items:center;gap:10px;">
             <input id="dr-conf" type="range" min="0" max="100" step="5" value="20" oninput="document.getElementById('dr-conf-val').textContent=this.value+'%'" style="flex:1;">
             <span id="dr-conf-val" style="font-size:13px;font-weight:700;color:#C9A84C;min-width:36px;">20%</span>
           </div>
         </div>
         <div>
-          <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Notes</div>
-          <textarea id="dr-notes" placeholder="Key contacts, context, approach…" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;resize:vertical;min-height:72px;"></textarea>
+          <div class="dr-label">Notes</div>
+          <textarea id="dr-notes" placeholder="Key contacts, context, approach…" class="dr-field" style="height:auto;min-height:72px;padding-top:8px;resize:vertical;"></textarea>
         </div>
         <div>
-          <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Next action</div>
-          <input id="dr-action" placeholder="e.g. Send range plan" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;padding:7px 10px;">
+          <div class="dr-label">Next action</div>
+          <input id="dr-action" placeholder="e.g. Send range plan" class="dr-field">
         </div>
         <button class="drawer-add-btn" onclick="saveDrawerDeal()">
           ${ps ? 'Update deal' : '+ Add to pipeline'}
