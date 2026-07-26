@@ -165,8 +165,10 @@ tr:hover td { background: var(--card); }
 .form-full { grid-column: 1 / -1; }
 .form-group { display: flex; flex-direction: column; gap: 5px; }
 .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; }
-.form-group input, .form-group select, .form-group textarea { width: 100%; }
-.form-group textarea { resize: vertical; min-height: 70px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 13px; }
+.form-group input:not([type=range]), .form-group select { height: 36px; min-height: 36px; max-height: 36px; padding: 0 10px; line-height: normal; }
+.form-group select { appearance: none; -webkit-appearance: none; background: var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center; padding-right: 28px; cursor: pointer; }
+.form-group textarea { resize: vertical; min-height: 70px; padding: 8px 10px; }
 
 /* ── Forecast bars ── */
 .forecast-row { display: grid; grid-template-columns: 100px 1fr 80px 80px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
