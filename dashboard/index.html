@@ -3379,26 +3379,31 @@ async function singleAddToPipeline(orgId, name) {
 function showToast(msg, type) {
   const existing = document.getElementById('atlas-toast');
   if (existing) existing.remove();
-  const toast = document.createElement('div');
-  toast.id = 'atlas-toast';
-  toast.style.cssText = `
-    position:fixed;bottom:24px;right:24px;z-index:9999;
-    background:${type==='success'?'rgba(34,197,94,0.15)':'rgba(239,68,68,0.15)'};
-    border:1px solid ${type==='success'?'rgba(34,197,94,0.4)':'rgba(239,68,68,0.4)'};
-    color:${type==='success'?'#4ade80':'#f87171'};
-    padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;
-    box-shadow:0 8px 32px rgba(0,0,0,0.4);max-width:360px;
-    display:flex;align-items:center;gap:10px;
-  `;
-  toast.innerHTML = msg + `<span style="margin-left:auto;cursor:pointer;opacity:.6;" onclick="this.parentElement.remove()">×</span>`;
-  document.body.appendChild(toast);
-  const link = document.createElement('a');
-  link.href = '#';
-  link.onclick = (e) => { e.preventDefault(); switchTab('pipeline', document.querySelector('[data-section=pipeline]')); };
-  link.style.cssText = 'color:inherit;text-decoration:underline;margin-left:8px;font-size:12px;';
-  link.textContent = 'View pipeline →';
-  toast.insertBefore(link, toast.lastChild);
-  setTimeout(() => toast.remove(), 6000);
+
+  const isSuccess = type !== 'error';
+  const iconColor = isSuccess ? '#3b82f6' : '#ef4444';
+  const icon = isSuccess
+    ? `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="${iconColor}"/><path d="M8 14l4 4 8-8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    : `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="${iconColor}"/><path d="M9 9l10 10M19 9L9 19" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'atlas-toast';
+  overlay.style.cssText = `position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);backdrop-filter:blur(2px);`;
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+  overlay.innerHTML = `
+    <div style="background:#fff;color:#111;border-radius:16px;padding:32px 36px;box-shadow:0 20px 60px rgba(0,0,0,0.25);max-width:340px;width:90%;text-align:center;position:relative;">
+      <button onclick="document.getElementById('atlas-toast').remove()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;color:#999;cursor:pointer;line-height:1;">×</button>
+      <div style="display:flex;justify-content:center;margin-bottom:16px;">${icon}</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px;color:#111;">${msg}</div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;">
+        ${isSuccess ? `<button onclick="document.getElementById('atlas-toast').remove();switchTab('pipeline',document.querySelector('[data-section=pipeline]'))" style="padding:9px 20px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">View Pipeline →</button>` : ''}
+        <button onclick="document.getElementById('atlas-toast').remove()" style="padding:9px 20px;background:#f3f4f6;color:#333;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Dismiss</button>
+      </div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+  setTimeout(() => { if (document.getElementById('atlas-toast')) overlay.remove(); }, 6000);
 }
 
 // Load pipeline state on init (after ALL_DATA loads)
