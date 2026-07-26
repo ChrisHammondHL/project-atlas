@@ -3507,11 +3507,11 @@ function switchTab(name, el) {
   }
   const sec = document.getElementById('section-' + name);
   if (sec) sec.classList.add('active');
-  if (name === 'kanban')   renderKanban();
+  if (name === 'kanban')   { loadDeals().then(renderKanban); }
   if (name === 'forecast') { loadForecast(CURRENT_PERIOD); renderConfBuckets(); renderRepSummary(); }
-  if (name === 'ceo')      renderCEOView();
+  if (name === 'ceo')      { Promise.all([loadDeals(), loadSummary()]).then(() => renderCEOView()); }
   if (name === 'targets')  loadTargets();
-  if (name === 'opportunities') renderOpportunities();
+  if (name === 'opportunities') { loadDeals().then(renderOpportunities); }
   if (name === 'home') renderHome();
 }
 
