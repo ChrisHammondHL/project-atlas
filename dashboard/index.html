@@ -1235,6 +1235,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
   <div class="data-table-wrap">
     <table class="data-table" id="opp-table2">
       <thead><tr>
+        <th onclick="oppSort('_priority')" style="cursor:pointer">Priority ↕</th>
         <th onclick="oppSort('name')" style="cursor:pointer">Organisation ↕</th>
         <th onclick="oppSort('score_tier')" style="cursor:pointer">Tier ↕</th>
         <th>Type</th>
@@ -3589,8 +3590,8 @@ function fmtGbp(n) {
 // ── Opportunities filter state ───────────────────────────────────────────────
 let OPP_TYPE_FILTER = '';
 let OPP_TIER_FILTER = '';
-let OPP_SORT_KEY = '_est_opp';
-let OPP_SORT_DIR = 1;
+let OPP_SORT_KEY = '_priority';
+let OPP_SORT_DIR = -1;
 let _OPP_ROWS = [];
 let OPP_MARKET_FILTER = '';
 let OPP_SOURCE_FILTER = '';
@@ -3658,6 +3659,40 @@ function buildPipelineDealMap() {
   return map;
 }
 
+function calcPriority(d, estOpp) {
+  let score = 0;
+
+  // 1. Opportunity gap (40pts) — how much of the est. opp is still uncaptured
+  if (estOpp > 0) {
+    const revenue = d.b2b_lifetime_gbp || 0;
+    const gap = Math.max(0, estOpp - revenue);
+    score += Math.round((gap / estOpp) * 40);
+  } else {
+    score += 20; // no est. opp data — neutral
+  }
+
+  // 2. Relationship bonus (30pts) — existing customer > lapsed > prospect
+  if (d.is_b2b_customer) score += 30;
+  else if ((d.b2b_lifetime_gbp || 0) > 0) score += 15; // lapsed — had revenue but not active customer
+
+  // 3. Tier weight (20pts)
+  const tierPts = { TIER_1: 20, TIER_2: 13, TIER_3: 6 };
+  score += tierPts[d.score_tier] || 3;
+
+  // 4. Brand overlap (10pts) — proven category fit
+  const overlap = (d.brands_stocked || []).filter(b => OVERLAP_BRANDS.has(b)).length;
+  score += Math.min(10, overlap * 4);
+
+  return Math.min(100, score);
+}
+
+function priorityLabel(score) {
+  if (score >= 80) return { label: 'Critical', color: '#ef4444' };
+  if (score >= 60) return { label: 'High',     color: '#f97316' };
+  if (score >= 40) return { label: 'Medium',   color: '#eab308' };
+  return                  { label: 'Low',      color: '#94a3b8' };
+}
+
 function renderOpportunities() {
   if (!ALL_DATA || !ALL_DATA.length) return;
   EST_OPP_MAP = buildEstOppMap();
@@ -3703,27 +3738,28 @@ function renderOpportunities() {
     return true;
   });
 
-  // Attach est. opp
-  data = data.map(d => ({
-    ...d,
-    _est_opp: getEstOpp(d),
-    _pipe_status: pipeMap[(d.name || '').toLowerCase().trim()] || ''
-  }));
+  // Attach est. opp + priority score
+  data = data.map(d => {
+    const estOpp = getEstOpp(d);
+    return {
+      ...d,
+      _est_opp: estOpp,
+      _pipe_status: pipeMap[(d.name || '').toLowerCase().trim()] || '',
+      _priority: calcPriority(d, estOpp),
+    };
+  });
 
-  // Sort — primary key, then fall back to est_opp desc, then opportunity_score desc
+  // Sort — default to priority desc
+  const sortKey = OPP_SORT_KEY || '_priority';
   data.sort((a, b) => {
-    let av = a[OPP_SORT_KEY], bv = b[OPP_SORT_KEY];
+    let av = a[sortKey], bv = b[sortKey];
     if (typeof av === 'string') av = av.toLowerCase();
     if (typeof bv === 'string') bv = bv.toLowerCase();
     if (av < bv) return OPP_SORT_DIR;
     if (av > bv) return -OPP_SORT_DIR;
-    // Tiebreaker 1: est_opp desc (only when not already sorting by it)
-    if (OPP_SORT_KEY !== '_est_opp') {
-      const ea = a._est_opp || 0, eb = b._est_opp || 0;
-      if (ea !== eb) return eb - ea;
-    }
-    // Tiebreaker 2: opportunity_score desc
-    return (b.opportunity_score || 0) - (a.opportunity_score || 0);
+    // Tiebreaker: priority desc
+    if (sortKey !== '_priority') return (b._priority || 0) - (a._priority || 0);
+    return (b._est_opp || 0) - (a._est_opp || 0);
   });
 
   const TIER_COLOR = { TIER_1: '#27AE60', TIER_2: '#F39C12', TIER_3: '#3498DB', TIER_4: '#7F8C8D' };
@@ -3776,7 +3812,14 @@ function renderOpportunities() {
       ? `<span style="display:inline-block;font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(39,174,96,0.2);color:#27AE60;margin-left:4px;vertical-align:middle">CUSTOMER</span>`
       : '';
 
+    const pri = priorityLabel(d._priority);
+    const priorityHtml = `<div style="display:flex;align-items:center;gap:7px;">
+      <div style="width:32px;height:32px;border-radius:50%;background:${pri.color}22;border:2px solid ${pri.color};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:${pri.color};flex-shrink:0;">${d._priority}</div>
+      <span style="font-size:10px;font-weight:700;color:${pri.color};text-transform:uppercase;letter-spacing:.5px;">${pri.label}</span>
+    </div>`;
+
     return `<tr onclick="openOrgDrawer(${_oppIdx})" style="cursor:pointer">
+      <td>${priorityHtml}</td>
       <td style="font-weight:600">${d.name}${customerBadge}</td>
       <td><span style="color:${tierColor};font-weight:700;font-size:12px">${tierLabel}</span></td>
       <td style="font-size:12px;color:rgba(255,255,255,0.6)">${TYPE_LABEL[d.outlet_type]||d.outlet_type||'—'}</td>
