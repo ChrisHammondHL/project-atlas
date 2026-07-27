@@ -3397,7 +3397,7 @@ function showToast(msg, type) {
       <div style="display:flex;justify-content:center;margin-bottom:16px;">${icon}</div>
       <div style="font-size:16px;font-weight:700;margin-bottom:8px;color:#111;">${msg}</div>
       <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;">
-        ${isSuccess ? `<button onclick="document.getElementById('atlas-toast').remove();switchTab('pipeline',document.querySelector('[data-section=pipeline]'))" style="padding:9px 20px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">View Pipeline →</button>` : ''}
+        ${isSuccess ? `<button onclick="document.getElementById('atlas-toast').remove();switchTab('kanban',document.querySelector('[data-section=kanban]'))" style="padding:9px 20px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">View Pipeline →</button>` : ''}
         <button onclick="document.getElementById('atlas-toast').remove()" style="padding:9px 20px;background:#f3f4f6;color:#333;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Dismiss</button>
       </div>
     </div>`;
