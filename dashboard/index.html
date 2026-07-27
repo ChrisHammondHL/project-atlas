@@ -2547,9 +2547,12 @@ async function saveDeal() {
     await fetch(`${API}/pipeline`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
   }
   closeDealModal();
-  await loadDeals();
-  await loadSummary();
-  loadForecast(CURRENT_PERIOD);
+  await Promise.all([loadDeals(), loadSummary(), loadForecast(CURRENT_PERIOD)]);
+  renderCEOView();
+  renderKanban();
+  renderPipelineTable();
+  renderPipelineStats();
+  renderOpportunities();
 }
 
 async function deleteDeal() {
@@ -2557,6 +2560,11 @@ async function deleteDeal() {
   await fetch(`${API}/pipeline/${EDIT_ID}`, {method:'DELETE'});
   closeDealModal();
   await Promise.all([loadDeals(), loadSummary(), loadForecast(CURRENT_PERIOD)]);
+  renderCEOView();
+  renderKanban();
+  renderPipelineTable();
+  renderPipelineStats();
+  renderOpportunities();
 }
 
 // ── Atlas account search autocomplete ────────────────────────────────────────
@@ -4110,9 +4118,13 @@ async function saveDrawerDeal() {
     if (!r.ok) throw new Error(await r.text());
     _drawerSnapshot = null;
     closeOrgDrawer(true);
-    await loadDeals();
+    await Promise.all([loadDeals(), loadSummary(), loadForecast(CURRENT_PERIOD)]);
     renderOpportunities();
     renderHome();
+    renderCEOView();
+    renderKanban();
+    renderPipelineTable();
+    renderPipelineStats();
     showToast(`${d.name} added to pipeline`);
   } catch(e) {
     alert('Save failed: ' + e.message);
