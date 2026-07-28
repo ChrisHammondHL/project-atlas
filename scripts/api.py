@@ -32,6 +32,7 @@ USERS = {
     'james':    {'password': generate_password_hash('Henri2026'), 'name': 'James Tinkler',          'role': 'rep', 'rep': 'James Tinkler'},
     'lars':     {'password': generate_password_hash('Henri2026'), 'name': 'Lars-Erik Heibek',       'role': 'rep', 'rep': 'Lars-Erik Heibek'},
     'karl':     {'password': generate_password_hash('Henri2026'), 'name': 'Karl Zeitz',             'role': 'rep', 'rep': 'Karl Zeitz'},
+    'john':     {'password': generate_password_hash('Henri2026'), 'name': 'John den Engelsman',     'role': 'rep', 'rep': 'John den Engelsman'},
     # Corporate reps
     'ross':     {'password': generate_password_hash('Henri2026'), 'name': 'Ross Partridge',         'role': 'rep', 'rep': 'Ross Partridge'},
     'ian':      {'password': generate_password_hash('Henri2026'), 'name': 'Ian Holtedahl-Finlay',   'role': 'rep', 'rep': 'Ian Holtedahl-Finlay'},
@@ -868,11 +869,12 @@ def list_organisations():
 
 SALES_TEAM = [
     'James Tinkler',
-    'Ross Partridge',
     'Lars-Erik Heibek',
-    'Riccardo Colla',
-    'Ian Holtedahl-Finlay',
     'Karl Zeitz',
+    'John den Engelsman',
+    'Ross Partridge',
+    'Ian Holtedahl-Finlay',
+    'Riccardo Colla',
 ]
 
 @app.route('/api/reps', methods=['GET'])
