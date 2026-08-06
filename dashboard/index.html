@@ -2179,20 +2179,27 @@ function renderCEOView() {
   // Rep detail table
   const repEl = document.getElementById('ceo-rep-detail');
   const allReps = [...CEO_WHOLESALE, ...CEO_CORPORATE];
-  function repPipelineAt(rep, minConf) {
-    return DEALS.filter(d => d.rep === rep && !['LOST'].includes(d.stage) && (d.close_target_date||'').slice(0,7) === pk && (d.stage === 'WON' || (d.confidence||0) >= minConf));
+  // Exclusive confidence bands — each deal appears in exactly one column
+  function repBand(rep, minConf, maxConf) {
+    return DEALS.filter(d => {
+      if (d.rep !== rep) return false;
+      if (['LOST','WON'].includes(d.stage)) return false;
+      if ((d.close_target_date||'').slice(0,7) !== pk) return false;
+      const c = d.confidence || 0;
+      return c >= minConf && c < maxConf;
+    });
   }
   const cols = '2fr 1fr 1fr 1fr 1fr 1fr 1fr';
   repEl.innerHTML = `<div style="display:grid;grid-template-columns:${cols};gap:0;font-size:10px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
-    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20%+</span><span style="text-align:right">50%+</span><span style="text-align:right">70%+</span><span style="text-align:right">90%+</span><span style="text-align:right">Coverage</span>
+    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20–49%</span><span style="text-align:right">50–69%</span><span style="text-align:right">70–89%</span><span style="text-align:right">90%+ / Won</span><span style="text-align:right">Coverage</span>
   </div>` + allReps.map(rep => {
     const rt = repTarget(rep);
     const rc = sumGbp(repCommitted(rep));
-    const p20 = sumGbp(repPipelineAt(rep, 20));
-    const p50 = sumGbp(repPipelineAt(rep, 50));
-    const p70 = sumGbp(repPipelineAt(rep, 70));
+    const p20 = sumGbp(repBand(rep, 20, 50));
+    const p50 = sumGbp(repBand(rep, 50, 70));
+    const p70 = sumGbp(repBand(rep, 70, 90));
     const rp = rt > 0 ? Math.round(rc/rt*100) : null;
-    const col = rp !== null ? (rp>=100?'var(--green)':rp>=70?'var(--gold)':'var(--red)') : 'var(--text-muted)';
+    const col = rp !== null ? (rp>=100?'var(--green)':rp>=50?'#f97316':'var(--red)') : 'var(--text-muted)';
     const team = CEO_WHOLESALE.includes(rep) ? 'Wholesale' : 'Corporate';
     const fmt = v => v ? '£'+v.toLocaleString() : '<span style="color:var(--text-muted)">—</span>';
     return `<div style="display:grid;grid-template-columns:${cols};gap:0;padding:10px 0;border-bottom:1px solid var(--border);align-items:center;">
