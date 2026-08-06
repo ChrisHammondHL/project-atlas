@@ -14,7 +14,9 @@ from functools import wraps
 from flask import Flask, request, jsonify, send_from_directory, session, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 
-DB_PATH = os.path.join(os.path.dirname(__file__), '..', 'db', 'atlas.db')
+# Use ATLAS_DB_PATH env var (Railway persistent volume) or fall back to local db/
+_default_db = os.path.join(os.path.dirname(__file__), '..', 'db', 'atlas.db')
+DB_PATH = os.environ.get('ATLAS_DB_PATH', _default_db)
 DASHBOARD_DIR = os.path.join(os.path.dirname(__file__), '..', 'dashboard')
 
 app = Flask(__name__, static_folder=DASHBOARD_DIR)
