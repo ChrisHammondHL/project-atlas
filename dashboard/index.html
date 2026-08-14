@@ -1093,6 +1093,8 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
 .range-card h4 { color: var(--accent) !important; }
 .range-row .range-label { color: var(--text-muted) !important; }
 </style>
+<!-- SheetJS for Excel parsing -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -1403,9 +1405,15 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
 </div>
 
 <div id="section-targets" class="atlas-section">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div class="section-title" style="margin-bottom:0;">Team Targets</div>
+    <button class="btn btn-primary" onclick="openBudgetUpload()" style="display:flex;align-items:center;gap:8px;font-size:13px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload Budget Excel
+    </button>
+  </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
     <div>
-      <div class="section-title">Team Targets</div>
       <div id="team-targets"></div>
     </div>
     <div>
@@ -1425,6 +1433,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
                 <option>James Tinkler</option>
                 <option>Lars-Erik Heibek</option>
                 <option>Karl Zeitz</option>
+                <option>John den Engelsman</option>
               </optgroup>
               <optgroup label="Corporate Team">
                 <option value="__corporate__">Corporate total</option>
@@ -1443,6 +1452,62 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
           <button class="btn btn-primary" onclick="saveTarget()">Save Target</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Budget Upload Modal -->
+<div id="budget-upload-modal" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;">
+  <div style="background:#1e2435;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:32px;width:560px;max-width:95vw;max-height:85vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div style="font-size:17px;font-weight:700;color:#fff;">Upload Budget Excel</div>
+      <button onclick="closeBudgetUpload()" style="background:none;border:none;color:rgba(255,255,255,0.5);font-size:22px;cursor:pointer;line-height:1;">×</button>
+    </div>
+
+    <!-- Template download hint -->
+    <div style="background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:12px 14px;margin-bottom:20px;font-size:12px;color:rgba(255,255,255,0.7);line-height:1.6;">
+      <strong style="color:#c9a84c;">Expected format:</strong> your spreadsheet must have these columns (in any order):<br>
+      <code style="color:#c9a84c;font-size:11px;">Rep Name &nbsp;|&nbsp; Month &nbsp;|&nbsp; Target GBP</code><br>
+      <span style="font-size:11px;opacity:0.7;">Month can be <em>Jan-2026</em>, <em>2026-01</em>, <em>January 2026</em>, or a date value. Rep name must match a team member exactly.</span>
+      <div style="margin-top:10px;">
+        <button onclick="downloadBudgetTemplate()" style="background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);color:#c9a84c;border-radius:6px;padding:5px 12px;font-size:11px;cursor:pointer;font-weight:600;">⬇ Download template</button>
+      </div>
+    </div>
+
+    <!-- Drop zone -->
+    <div id="budget-dropzone" onclick="document.getElementById('budget-file-input').click()" ondragover="budgetDragOver(event)" ondragleave="budgetDragLeave(event)" ondrop="budgetDrop(event)"
+         style="border:2px dashed rgba(255,255,255,0.18);border-radius:10px;padding:36px 20px;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s;margin-bottom:16px;">
+      <div style="font-size:32px;margin-bottom:10px;">📊</div>
+      <div style="font-size:14px;font-weight:600;color:#fff;margin-bottom:6px;">Drop your Excel or CSV file here</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);">.xlsx, .xls, .csv — or click to browse</div>
+      <input id="budget-file-input" type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="budgetFileSelected(this.files[0])">
+    </div>
+
+    <!-- Preview table -->
+    <div id="budget-preview" style="display:none;">
+      <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Preview — <span id="budget-preview-count"></span></div>
+      <div style="overflow-x:auto;max-height:260px;overflow-y:auto;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+        <table id="budget-preview-table" style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead><tr style="background:rgba(255,255,255,0.05);position:sticky;top:0;">
+            <th style="padding:8px 12px;text-align:left;color:rgba(255,255,255,0.5);font-weight:600;font-size:11px;text-transform:uppercase;">Rep</th>
+            <th style="padding:8px 12px;text-align:left;color:rgba(255,255,255,0.5);font-weight:600;font-size:11px;text-transform:uppercase;">Month</th>
+            <th style="padding:8px 12px;text-align:right;color:rgba(255,255,255,0.5);font-weight:600;font-size:11px;text-transform:uppercase;">Target £</th>
+            <th style="padding:8px 12px;text-align:center;color:rgba(255,255,255,0.5);font-weight:600;font-size:11px;text-transform:uppercase;">Status</th>
+          </tr></thead>
+          <tbody id="budget-preview-body"></tbody>
+        </table>
+      </div>
+      <div id="budget-upload-errors" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;font-size:12px;color:#ef4444;"></div>
+      <div style="margin-top:16px;display:flex;gap:10px;">
+        <button id="budget-confirm-btn" class="btn btn-primary" onclick="confirmBudgetUpload()" style="flex:1;">Import <span id="budget-valid-count"></span> targets</button>
+        <button onclick="resetBudgetUpload()" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);border-radius:8px;padding:0 16px;cursor:pointer;font-size:13px;">Clear</button>
+      </div>
+    </div>
+
+    <!-- Upload progress -->
+    <div id="budget-uploading" style="display:none;text-align:center;padding:20px;">
+      <div style="font-size:28px;margin-bottom:12px;">⏳</div>
+      <div style="font-size:14px;color:#fff;font-weight:600;" id="budget-progress-text">Uploading targets…</div>
     </div>
   </div>
 </div>
@@ -1699,13 +1764,16 @@ async function loadReps() {
 async function loadForecast(period) {
   CURRENT_PERIOD = period;
   ['fc-week','fc-month','fc-quarter'].forEach(id => {
-    document.getElementById(id).className = 'btn btn-ghost btn-sm';
+    const el = document.getElementById(id);
+    if (el) el.className = 'btn btn-ghost btn-sm';
   });
-  document.getElementById(`fc-${period.toLowerCase()}`).className = 'btn btn-primary btn-sm';
+  const fcEl = document.getElementById(`fc-${period.toLowerCase()}`);
+  if (fcEl) fcEl.className = 'btn btn-primary btn-sm';
   const r = await fetch(`${API}/forecast?period=${period}`);
   FORECAST_DATA = await r.json();
   renderForecastBars();
   loadTargets();
+  renderCEOView();   // ensure Dashboard re-renders with fresh targets
 }
 
 function switchForecast(p) { loadForecast(p); }
@@ -1855,7 +1923,13 @@ function renderKanban() {
   const banner = document.getElementById('kb-budget-banner');
   if (banner) {
     const now = new Date();
-    const pk = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const currentPk = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    // Use selected month if set, otherwise fall back to current month
+    const pk = (month && month !== 'ALL') ? month : currentPk;
+    const monthLabel = (() => {
+      const [y, m] = pk.split('-');
+      return new Date(parseInt(y), parseInt(m)-1, 1).toLocaleString('default', {month:'long', year:'numeric'});
+    })();
     const targets = FORECAST_DATA.targets || [];
     function budgetFor(sentinel, repList) {
       const row = targets.find(t => t.rep === sentinel && t.period_key === pk);
@@ -1882,9 +1956,8 @@ function renderKanban() {
           <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Ross Partridge · Ian Holtedahl-Finlay · Riccardo Colla</div>
         </div>
         <div style="flex:1;min-width:160px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;">Total Budget This Month</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;">Total Budget — ${monthLabel}</div>
           <div style="font-size:20px;font-weight:700;color:var(--gold);">£${totalBudget.toLocaleString()}</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${new Date().toLocaleString('default',{month:'long',year:'numeric'})}</div>
         </div>
       </div>`;
     } else if ((rep === '__wholesale__' || rep === '__corporate__') && (wBudget || cBudget)) {
@@ -1896,7 +1969,7 @@ function renderKanban() {
           <div style="font-size:10px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">${label}</div>
           <div style="font-size:20px;font-weight:700;color:var(--gold);">${b ? '£'+b.toLocaleString() : '—'}</div>
         </div>
-        <div style="font-size:11px;color:var(--text-muted);">${new Date().toLocaleString('default',{month:'long',year:'numeric'})}</div>
+        <div style="font-size:11px;color:var(--text-muted);">${monthLabel}</div>
       </div>`;
     } else if (rep !== 'ALL') {
       // Individual rep — show their target, committed, coverage
@@ -1904,14 +1977,12 @@ function renderKanban() {
       const repBudget = repTarget ? repTarget.target_gbp || 0 : 0;
       const committed = DEALS.filter(d =>
         d.rep === rep && d.stage !== 'LOST' &&
-        (month === 'ALL' || (d.close_target_date||'').slice(0,7) === (month === 'ALL' ? pk : month)) &&
-        ((d.close_target_date||'').slice(0,7) === pk || month !== 'ALL') &&
+        (d.close_target_date||'').slice(0,7) === pk &&
         (d.stage === 'WON' || (d.confidence||0) >= 90)
       ).reduce((s,d) => s + (d.opportunity_gbp || d.potential_gbp || 0), 0);
-      const pipeline20 = DEALS.filter(d => d.rep === rep && !['LOST'].includes(d.stage) && (month === 'ALL' || (d.close_target_date||'').slice(0,7) === month)).reduce((s,d) => s + (d.opportunity_gbp || d.potential_gbp || 0), 0);
+      const pipeline20 = DEALS.filter(d => d.rep === rep && !['LOST'].includes(d.stage) && (d.close_target_date||'').slice(0,7) === pk).reduce((s,d) => s + (d.opportunity_gbp || d.potential_gbp || 0), 0);
       const coverage = repBudget > 0 ? Math.round(committed / repBudget * 100) : null;
       const covColor = coverage === null ? 'var(--text-muted)' : coverage >= 100 ? 'var(--green)' : coverage >= 50 ? '#f97316' : 'var(--red)';
-      const monthLabel = new Date().toLocaleString('default',{month:'long',year:'numeric'});
       banner.style.display = '';
       banner.innerHTML = `<div style="display:flex;gap:12px;flex-wrap:wrap;">
         <div style="flex:1;min-width:160px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
@@ -2179,12 +2250,12 @@ function renderCEOView() {
   // Rep detail table
   const repEl = document.getElementById('ceo-rep-detail');
   const allReps = [...CEO_WHOLESALE, ...CEO_CORPORATE];
-  // Exclusive confidence bands — each deal appears in exactly one column
+  // Exclusive confidence bands — all open deals for this rep, no date filter
+  // (close date filter only applies to committed/90%+ column which tracks against monthly budget)
   function repBand(rep, minConf, maxConf) {
     return DEALS.filter(d => {
       if (d.rep !== rep) return false;
       if (['LOST','WON'].includes(d.stage)) return false;
-      if ((d.close_target_date||'').slice(0,7) !== pk) return false;
       const c = d.confidence || 0;
       return c >= minConf && c < maxConf;
     });
@@ -2460,6 +2531,218 @@ async function saveTarget() {
   loadForecast(CURRENT_PERIOD);
 }
 
+// ── Budget Excel Upload ───────────────────────────────────────────────────────
+
+// Known reps (must match DB exactly)
+const KNOWN_REPS = [
+  'James Tinkler','Lars-Erik Heibek','Karl Zeitz','John den Engelsman',
+  'Ross Partridge','Ian Holtedahl-Finlay','Riccardo Colla',
+  '__wholesale__','__corporate__',
+];
+
+let _budgetRows = []; // parsed & validated rows
+
+function openBudgetUpload() {
+  resetBudgetUpload();
+  const m = document.getElementById('budget-upload-modal');
+  m.style.display = 'flex';
+}
+function closeBudgetUpload() {
+  document.getElementById('budget-upload-modal').style.display = 'none';
+  resetBudgetUpload();
+}
+function resetBudgetUpload() {
+  _budgetRows = [];
+  document.getElementById('budget-preview').style.display = 'none';
+  document.getElementById('budget-uploading').style.display = 'none';
+  document.getElementById('budget-preview-body').innerHTML = '';
+  document.getElementById('budget-upload-errors').style.display = 'none';
+  document.getElementById('budget-file-input').value = '';
+  const dz = document.getElementById('budget-dropzone');
+  dz.style.display = '';
+  dz.style.borderColor = '';
+  dz.style.background = '';
+}
+function budgetDragOver(e) {
+  e.preventDefault();
+  const dz = document.getElementById('budget-dropzone');
+  dz.style.borderColor = '#c9a84c';
+  dz.style.background = 'rgba(201,168,76,0.06)';
+}
+function budgetDragLeave(e) {
+  const dz = document.getElementById('budget-dropzone');
+  dz.style.borderColor = '';
+  dz.style.background = '';
+}
+function budgetDrop(e) {
+  e.preventDefault();
+  budgetDragLeave(e);
+  const file = e.dataTransfer.files[0];
+  if (file) budgetFileSelected(file);
+}
+function budgetFileSelected(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      parseBudgetFile(file.name, e.target.result);
+    } catch(err) {
+      showBudgetError('Could not read file: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseBudgetFile(filename, arrayBuffer) {
+  const ext = filename.split('.').pop().toLowerCase();
+  let rows = [];
+
+  if (ext === 'csv') {
+    const text = new TextDecoder().decode(arrayBuffer);
+    const lines = text.trim().split(/\r?\n/);
+    const headers = lines[0].split(',').map(h => h.replace(/^["']|["']$/g,'').trim().toLowerCase());
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      const cols = lines[i].split(',').map(c => c.replace(/^["']|["']$/g,'').trim());
+      const obj = {};
+      headers.forEach((h,idx) => obj[h] = cols[idx] || '');
+      rows.push(obj);
+    }
+  } else {
+    // Use SheetJS (XLSX global)
+    if (typeof XLSX === 'undefined') { showBudgetError('Excel parser not loaded yet — please try again in a moment.'); return; }
+    const wb = XLSX.read(arrayBuffer, {type:'array', cellDates:true});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    rows = XLSX.utils.sheet_to_json(ws, {raw:false, dateNF:'yyyy-mm-dd'});
+    // Normalise keys to lowercase
+    rows = rows.map(r => {
+      const out = {};
+      Object.keys(r).forEach(k => out[k.toLowerCase().trim()] = r[k]);
+      return out;
+    });
+  }
+
+  validateAndPreviewBudget(rows);
+}
+
+// Flexible column name matching
+function findCol(obj, candidates) {
+  for (const c of candidates) {
+    const key = Object.keys(obj).find(k => k.toLowerCase().replace(/[^a-z]/g,'') === c.toLowerCase().replace(/[^a-z]/g,''));
+    if (key && obj[key] !== '' && obj[key] !== undefined) return obj[key];
+  }
+  return null;
+}
+
+function parseBudgetMonth(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  // Already YYYY-MM
+  if (/^\d{4}-\d{2}$/.test(s)) return s;
+  // Date serial or ISO date → grab first 7 chars
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,7);
+  // Jan-2026, January-2026, Jan 2026, January 2026
+  const m = s.match(/^([A-Za-z]+)[\s\-]+(\d{4})$/);
+  if (m) {
+    const months = {jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+    const key = m[1].toLowerCase().slice(0,3);
+    if (months[key]) return `${m[2]}-${months[key]}`;
+  }
+  // 01/2026 or 2026/01
+  const m2 = s.match(/^(\d{1,2})\/(\d{4})$/);
+  if (m2) return `${m2[2]}-${m2[1].padStart(2,'0')}`;
+  return null;
+}
+
+function validateAndPreviewBudget(rows) {
+  _budgetRows = [];
+  const errors = [];
+  const tbody = document.getElementById('budget-preview-body');
+  tbody.innerHTML = '';
+
+  rows.forEach((row, i) => {
+    const repRaw = findCol(row, ['repname','rep name','rep','name','salesperson','sales rep','salesrep']);
+    const monthRaw = findCol(row, ['month','period','date','targetmonth','target month']);
+    const gbpRaw = findCol(row, ['targetgbp','target gbp','gbp','target','targetvalue','budget','amount','value']);
+
+    const rep = repRaw ? String(repRaw).trim() : null;
+    const periodKey = parseBudgetMonth(monthRaw);
+    const gbp = gbpRaw ? parseInt(String(gbpRaw).replace(/[£,\s]/g,'')) : null;
+
+    let rowErrors = [];
+    if (!rep) rowErrors.push('missing rep');
+    else if (!KNOWN_REPS.includes(rep)) rowErrors.push(`unknown rep "${rep}"`);
+    if (!periodKey) rowErrors.push('invalid month');
+    if (!gbp || isNaN(gbp) || gbp <= 0) rowErrors.push('invalid target £');
+
+    const valid = rowErrors.length === 0;
+    if (valid) _budgetRows.push({ rep, period_key: periodKey, target_gbp: gbp });
+    if (!valid) errors.push(`Row ${i+2}: ${rowErrors.join(', ')}`);
+
+    const tr = document.createElement('tr');
+    tr.style.cssText = `border-bottom:1px solid rgba(255,255,255,0.05);${valid ? '' : 'opacity:0.5;'}`;
+    tr.innerHTML = `
+      <td style="padding:8px 12px;color:#fff;">${rep || '<em style="opacity:.4">—</em>'}</td>
+      <td style="padding:8px 12px;color:rgba(255,255,255,0.7);">${periodKey || (monthRaw ? '<span style="color:#ef4444">'+monthRaw+'</span>' : '—')}</td>
+      <td style="padding:8px 12px;text-align:right;color:#c9a84c;font-variant-numeric:tabular-nums;">${gbp ? '£'+gbp.toLocaleString() : '<span style="color:#ef4444">—</span>'}</td>
+      <td style="padding:8px 12px;text-align:center;">${valid ? '<span style="color:#22c55e;font-size:16px;">✓</span>' : '<span style="color:#ef4444;font-size:11px;" title="'+rowErrors.join(', ')+'">✗ '+rowErrors.join(', ')+'</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('budget-preview-count').textContent = `${rows.length} rows, ${_budgetRows.length} valid`;
+  document.getElementById('budget-valid-count').textContent = _budgetRows.length;
+  document.getElementById('budget-dropzone').style.display = 'none';
+  document.getElementById('budget-preview').style.display = '';
+  document.getElementById('budget-confirm-btn').disabled = _budgetRows.length === 0;
+
+  if (errors.length) {
+    const errEl = document.getElementById('budget-upload-errors');
+    errEl.style.display = '';
+    errEl.innerHTML = `<strong>${errors.length} row(s) skipped:</strong><br>${errors.slice(0,8).join('<br>')}${errors.length > 8 ? `<br>…and ${errors.length-8} more` : ''}`;
+  }
+}
+
+async function confirmBudgetUpload() {
+  if (!_budgetRows.length) return;
+  document.getElementById('budget-preview').style.display = 'none';
+  document.getElementById('budget-uploading').style.display = '';
+  const prog = document.getElementById('budget-progress-text');
+
+  let done = 0;
+  for (const row of _budgetRows) {
+    prog.textContent = `Uploading ${done+1} of ${_budgetRows.length}…`;
+    await fetch(`${API}/budget`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ period_type:'MONTH', period_key: row.period_key, rep: row.rep, target_gbp: row.target_gbp })
+    });
+    done++;
+  }
+
+  closeBudgetUpload();
+  await loadForecast(CURRENT_PERIOD);
+  loadTargets();
+  showToast(`${done} budget target${done !== 1 ? 's' : ''} imported successfully`);
+}
+
+function downloadBudgetTemplate() {
+  // Generate a CSV template with example rows
+  const reps = ['James Tinkler','Lars-Erik Heibek','Karl Zeitz','John den Engelsman','Ross Partridge','Ian Holtedahl-Finlay','Riccardo Colla'];
+  const months = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
+  let csv = 'Rep Name,Month,Target GBP\n';
+  reps.forEach(r => {
+    months.forEach(m => {
+      csv += `${r},${m},0\n`;
+    });
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'budget_template.csv';
+  a.click();
+}
+
 // ── Deal Modal ────────────────────────────────────────────────────────────────
 
 async function openDealModal(id) {
@@ -2546,20 +2829,100 @@ async function saveDeal() {
     close_target_date: document.getElementById('d-close-date').value||null,
     lost_reason: document.getElementById('d-lost-reason').value.trim()||null,
   };
-  if (!data.account_name) { alert('Account name is required'); return; }
-
-  if (EDIT_ID) {
-    await fetch(`${API}/pipeline/${EDIT_ID}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
-  } else {
-    await fetch(`${API}/pipeline`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+  // Required field validation
+  const required = [
+    { id: 'd-name',       label: 'Account Name',   val: data.account_name },
+    { id: 'd-account-type', label: 'Account Type', val: data.account_type },
+    { id: 'd-stage',      label: 'Stage',          val: data.stage },
+    { id: 'd-rep',        label: 'Sales Rep',      val: data.rep },
+    { id: 'd-value',      label: 'Deal Value',     val: data.opportunity_gbp },
+    { id: 'd-margin',     label: 'Margin %',       val: data.margin_pct },
+    { id: 'd-close-date', label: 'Target Close Date', val: data.close_target_date },
+  ];
+  // Clear previous error styles
+  required.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (el) { el.style.borderColor = ''; el.style.boxShadow = ''; }
+  });
+  const missing = required.filter(f => !f.val && f.val !== 0);
+  if (missing.length) {
+    missing.forEach(f => {
+      const el = document.getElementById(f.id);
+      if (el) { el.style.borderColor = '#ef4444'; el.style.boxShadow = '0 0 0 2px rgba(239,68,68,0.2)'; }
+    });
+    // Show inline error message
+    let errEl = document.getElementById('deal-validation-error');
+    if (!errEl) {
+      errEl = document.createElement('div');
+      errEl.id = 'deal-validation-error';
+      errEl.style.cssText = 'color:#ef4444;font-size:12px;font-weight:600;margin-top:8px;padding:8px 12px;background:rgba(239,68,68,0.08);border-radius:6px;border:1px solid rgba(239,68,68,0.2);';
+      document.getElementById('save-btn').parentElement.insertBefore(errEl, document.getElementById('save-btn'));
+    }
+    errEl.textContent = `Please fill in: ${missing.map(f => f.label).join(', ')}`;
+    return;
   }
-  closeDealModal();
-  await Promise.all([loadDeals(), loadSummary(), loadForecast(CURRENT_PERIOD)]);
-  renderCEOView();
-  renderKanban();
-  renderPipelineTable();
-  renderPipelineStats();
-  renderOpportunities();
+  // Clear any previous error
+  const errEl = document.getElementById('deal-validation-error');
+  if (errEl) errEl.remove();
+
+  try {
+    // If this is a new deal and the account isn't already in ALL_DATA, create the org record first
+    if (!EDIT_ID && !data.org_id) {
+      const existingOrg = ALL_DATA.find(d => (d.name||'').toLowerCase().trim() === data.account_name.toLowerCase().trim());
+      if (existingOrg) {
+        data.org_id = existingOrg.id;
+      } else {
+        // Create a new organisation in the database
+        const orgRes = await fetch(`${API}/organisations`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ name: data.account_name, outlet_type: data.outlet_type || 'OTHER' })
+        });
+        if (orgRes.ok) {
+          const orgJson = await orgRes.json();
+          data.org_id = orgJson.id;
+          // Inject a minimal record into ALL_DATA immediately so it appears in Opportunities
+          if (!orgJson.existing) {
+            ALL_DATA.push({
+              id: orgJson.id,
+              name: data.account_name,
+              outlet_type: data.outlet_type || null,
+              account_type: data.account_type || null,
+              positioning: data.positioning || null,
+              score_tier: null,
+              opportunity_score: null,
+              is_b2b_customer: false,
+              b2b_lifetime_gbp: 0,
+              country_code: 'GB',
+              town: null,
+              county: null,
+              brands_stocked: [],
+              _manually_added: true,
+            });
+          }
+        }
+      }
+    }
+
+    const url    = EDIT_ID ? `${API}/pipeline/${EDIT_ID}` : `${API}/pipeline`;
+    const method = EDIT_ID ? 'PUT' : 'POST';
+    const r = await fetch(url, {method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    if (!r.ok) {
+      const msg = await r.text();
+      throw new Error(msg || `HTTP ${r.status}`);
+    }
+    closeDealModal();
+    await Promise.all([loadDeals(), loadSummary(), loadForecast(CURRENT_PERIOD)]);
+    renderCEOView();
+    renderKanban();
+    renderPipelineTable();
+    renderPipelineStats();
+    renderOpportunities();
+    renderHome();
+    showToast(EDIT_ID ? `Deal updated` : `${data.account_name} added to pipeline`);
+  } catch(e) {
+    showToast('Save failed: ' + e.message, 'error');
+  }
 }
 
 async function deleteDeal() {
@@ -4118,6 +4481,39 @@ async function saveDrawerDeal() {
     next_action:  document.getElementById('dr-action').value,
     org_id:       d.id || null,
   };
+  // Required field validation
+  const drRequired = [
+    { id: 'dr-account-type', label: 'Account Type',       val: payload.account_type },
+    { id: 'dr-stage',        label: 'Stage',              val: payload.stage },
+    { id: 'dr-rep',          label: 'Sales Rep',          val: payload.rep },
+    { id: 'dr-value',        label: 'Deal Value',         val: payload.opportunity_gbp },
+    { id: 'dr-margin',       label: 'Margin %',           val: payload.margin_pct },
+    { id: 'dr-close',        label: 'Target Close Date',  val: payload.close_target_date },
+  ];
+  drRequired.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (el) { el.style.borderColor = ''; el.style.boxShadow = ''; }
+  });
+  const drMissing = drRequired.filter(f => !f.val && f.val !== 0);
+  if (drMissing.length) {
+    drMissing.forEach(f => {
+      const el = document.getElementById(f.id);
+      if (el) { el.style.borderColor = '#ef4444'; el.style.boxShadow = '0 0 0 2px rgba(239,68,68,0.2)'; }
+    });
+    let errEl = document.getElementById('drawer-validation-error');
+    if (!errEl) {
+      errEl = document.createElement('div');
+      errEl.id = 'drawer-validation-error';
+      errEl.style.cssText = 'color:#ef4444;font-size:12px;font-weight:600;margin:8px 0;padding:8px 12px;background:rgba(239,68,68,0.08);border-radius:6px;border:1px solid rgba(239,68,68,0.2);';
+      const saveBtn = document.querySelector('.drawer-add-btn');
+      if (saveBtn) saveBtn.parentElement.insertBefore(errEl, saveBtn);
+    }
+    errEl.textContent = `Please fill in: ${drMissing.map(f => f.label).join(', ')}`;
+    return;
+  }
+  const drErrEl = document.getElementById('drawer-validation-error');
+  if (drErrEl) drErrEl.remove();
+
   try {
     const existingId = _drawerDeal && _drawerDeal.id;
     const url = existingId ? `/api/pipeline/${existingId}` : '/api/pipeline';
