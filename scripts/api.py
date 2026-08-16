@@ -32,11 +32,13 @@ USERS = {
     'manager3': {'password': generate_password_hash('Henri2026'), 'name': 'Manager 3',              'role': 'manager', 'rep': None},
     # Wholesale reps
     'james':    {'password': generate_password_hash('Henri2026'), 'name': 'James Tinkler',          'role': 'rep', 'rep': 'James Tinkler'},
+    'james.tinkler@henrilloyd.com': {'password': generate_password_hash('1234'), 'name': 'James Tinkler', 'role': 'manager', 'rep': None},
     'lars':     {'password': generate_password_hash('Henri2026'), 'name': 'Lars-Erik Heibek',       'role': 'rep', 'rep': 'Lars-Erik Heibek'},
     'karl':     {'password': generate_password_hash('Henri2026'), 'name': 'Karl Zeitz',             'role': 'rep', 'rep': 'Karl Zeitz'},
     'john':     {'password': generate_password_hash('Henri2026'), 'name': 'John den Engelsman',     'role': 'rep', 'rep': 'John den Engelsman'},
     # Corporate reps
     'ross':     {'password': generate_password_hash('Henri2026'), 'name': 'Ross Partridge',         'role': 'rep', 'rep': 'Ross Partridge'},
+    'ross.partridge@henrilloyd.com': {'password': generate_password_hash('0000'), 'name': 'Ross Partridge', 'role': 'manager', 'rep': None},
     'ian':      {'password': generate_password_hash('Henri2026'), 'name': 'Ian Holtedahl-Finlay',   'role': 'rep', 'rep': 'Ian Holtedahl-Finlay'},
     'riccardo': {'password': generate_password_hash('Henri2026'), 'name': 'Riccardo Colla',         'role': 'rep', 'rep': 'Riccardo Colla'},
 }
@@ -381,23 +383,30 @@ def summary():
                AVG(confidence) as avg_confidence,
                SUM(opportunity_gbp * confidence / 100.0) as weighted_gbp
         FROM pipeline
-        WHERE stage NOT IN ('WON','LOST')
+        WHERE stage NOT IN ('WON','SHIPPED','LOST')
         GROUP BY stage
     """).fetchall()
 
-    # Won this financial year (July–June)
+    # Won this financial year (July–June) — includes SHIPPED (fulfilled)
     won = db.execute("""
         SELECT COUNT(*) as count, SUM(opportunity_gbp) as total_gbp
-        FROM pipeline WHERE stage='WON' AND won_date >= ?
+        FROM pipeline WHERE stage IN ('WON','SHIPPED') AND won_date >= ?
+    """, (fy_start(),)).fetchone()
+
+    # Shipped this financial year
+    shipped = db.execute("""
+        SELECT COUNT(*) as count, SUM(opportunity_gbp) as total_gbp
+        FROM pipeline WHERE stage='SHIPPED' AND won_date >= ?
     """, (fy_start(),)).fetchone()
 
     # By rep
     by_rep = db.execute("""
         SELECT rep,
                COUNT(*) as deals,
-               SUM(CASE WHEN stage='WON' THEN opportunity_gbp ELSE 0 END) as won_gbp,
-               SUM(CASE WHEN stage NOT IN ('WON','LOST') THEN opportunity_gbp * confidence / 100.0 ELSE 0 END) as pipeline_weighted,
-               COUNT(CASE WHEN next_action_date < date('now') AND stage NOT IN ('WON','LOST') THEN 1 END) as overdue_actions
+               SUM(CASE WHEN stage IN ('WON','SHIPPED') THEN opportunity_gbp ELSE 0 END) as won_gbp,
+               SUM(CASE WHEN stage='SHIPPED' THEN opportunity_gbp ELSE 0 END) as shipped_gbp,
+               SUM(CASE WHEN stage NOT IN ('WON','SHIPPED','LOST') THEN opportunity_gbp * confidence / 100.0 ELSE 0 END) as pipeline_weighted,
+               COUNT(CASE WHEN next_action_date < date('now') AND stage NOT IN ('WON','SHIPPED','LOST') THEN 1 END) as overdue_actions
         FROM pipeline
         GROUP BY rep
         ORDER BY pipeline_weighted DESC
@@ -412,18 +421,18 @@ def summary():
             COUNT(*) as count,
             SUM(opportunity_gbp) as total_gbp,
             SUM(opportunity_gbp * confidence / 100.0) as weighted_gbp
-        FROM pipeline WHERE stage NOT IN ('WON','LOST')
+        FROM pipeline WHERE stage NOT IN ('WON','SHIPPED','LOST')
         GROUP BY bucket
     """).fetchall()
 
-    # Stale deals (no activity in 14+ days, not won/lost)
+    # Stale deals (no activity in 14+ days, not won/shipped/lost)
     stale = db.execute("""
         SELECT p.id, p.account_name, p.rep, p.stage, p.confidence,
                p.opportunity_gbp, MAX(a.activity_date) as last_activity,
                julianday('now') - julianday(COALESCE(MAX(a.activity_date), p.first_contact_date)) as days_stale
         FROM pipeline p
         LEFT JOIN pipeline_activities a ON a.pipeline_id = p.id
-        WHERE p.stage NOT IN ('WON','LOST')
+        WHERE p.stage NOT IN ('WON','SHIPPED','LOST')
         GROUP BY p.id
         HAVING days_stale >= 7
         ORDER BY days_stale DESC
@@ -433,6 +442,7 @@ def summary():
     return jsonify({
         'by_stage': [dict(r) for r in by_stage],
         'won': dict(won),
+        'shipped': dict(shipped),
         'by_rep': [dict(r) for r in by_rep],
         'confidence_buckets': [dict(r) for r in buckets],
         'stale_deals': [dict(r) for r in stale],
@@ -466,7 +476,7 @@ def forecast():
                SUM(opportunity_gbp * confidence / 100.0) as weighted_gbp,
                AVG(confidence) as avg_confidence
         FROM pipeline
-        WHERE stage NOT IN ('WON','LOST') AND close_target_date IS NOT NULL
+        WHERE stage NOT IN ('WON','SHIPPED','LOST') AND close_target_date IS NOT NULL
         GROUP BY period_key
         ORDER BY period_key
     """).fetchall()
@@ -474,9 +484,10 @@ def forecast():
     won_data = db.execute(f"""
         SELECT {won_period_expr} as period_key,
                COUNT(*) as deals,
-               SUM(opportunity_gbp) as total_gbp
+               SUM(opportunity_gbp) as total_gbp,
+               SUM(CASE WHEN stage='SHIPPED' THEN opportunity_gbp ELSE 0 END) as shipped_gbp
         FROM pipeline
-        WHERE stage = 'WON' AND won_date IS NOT NULL
+        WHERE stage IN ('WON','SHIPPED') AND won_date IS NOT NULL
         GROUP BY period_key
         ORDER BY period_key
     """).fetchall()
@@ -774,6 +785,42 @@ def b2b_accounts():
     """).fetchall()
     db.close()
     return jsonify([dict(r) for r in rows])
+
+
+@app.route('/api/organisations', methods=['POST'])
+@login_required
+def create_organisation():
+    """Create a new organisation record (called when a deal is added for an unknown account)."""
+    data = request.json or {}
+    name = (data.get('name') or '').strip()
+    if not name:
+        return jsonify({'error': 'name required'}), 400
+
+    db = get_db()
+    # Return existing org if name already matches
+    existing = db.execute(
+        "SELECT id FROM organisations WHERE LOWER(name)=LOWER(?)", (name,)
+    ).fetchone()
+    if existing:
+        db.close()
+        return jsonify({'id': existing['id'], 'existing': True}), 200
+
+    org_id = 'ORG_' + uuid.uuid4().hex[:8].upper()
+    now = now_iso()
+    db.execute("""
+        INSERT INTO organisations
+            (id, name, outlet_type, status, data_quality, confidence,
+             source_primary, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?)
+    """, (
+        org_id, name,
+        data.get('outlet_type', 'OTHER'),
+        'ACTIVE', 'MANUAL', 1.0,
+        'MANUAL_ENTRY', now, now
+    ))
+    db.commit()
+    db.close()
+    return jsonify({'id': org_id, 'existing': False}), 201
 
 
 @app.route('/api/organisations', methods=['GET'])

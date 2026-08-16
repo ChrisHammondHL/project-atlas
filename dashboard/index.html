@@ -117,7 +117,7 @@ tr:hover td { background: var(--card); }
 .clickable-row { cursor: pointer; }
 
 /* ── Kanban ── */
-.kanban { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; overflow-x: auto; }
+.kanban { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; overflow-x: auto; }
 .kanban-col { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-height: 300px; }
 .kanban-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .kanban-title { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
@@ -1268,6 +1268,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
       <option value="PROPOSAL">Proposal</option>
       <option value="NEGOTIATION">Negotiation</option>
       <option value="WON">Won</option>
+      <option value="SHIPPED">Shipped</option>
       <option value="LOST">Lost</option>
     </select>
     <select class="filter" id="pl-rep" onchange="renderPipelineTable()">
@@ -1584,6 +1585,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
             <option value="PROPOSAL">Proposal</option>
             <option value="NEGOTIATION">Negotiation</option>
             <option value="WON">Won</option>
+            <option value="SHIPPED">Shipped</option>
             <option value="LOST">Lost</option>
           </select>
         </div>
@@ -1781,10 +1783,10 @@ function switchForecast(p) { loadForecast(p); }
 // ── Header pills ─────────────────────────────────────────────────────────────
 
 function updateHeaderPills() {
-  const active = DEALS.filter(d => !['WON','LOST'].includes(d.stage));
+  const active = DEALS.filter(d => !['WON','SHIPPED','LOST'].includes(d.stage));
   const totalPipeline = active.reduce((s,d)=>(s + (d.opportunity_gbp||0)),0);
   const weighted = active.reduce((s,d)=>(s + (d.opportunity_gbp||0)*(d.confidence||0)/100),0);
-  const won = DEALS.filter(d=>d.stage==='WON').reduce((s,d)=>(s+(d.opportunity_gbp||0)),0);
+  const won = DEALS.filter(d=>['WON','SHIPPED'].includes(d.stage)).reduce((s,d)=>(s+(d.opportunity_gbp||0)),0);
   const elPipe = document.getElementById('hdr-pipeline'); if (elPipe) elPipe.textContent = fmtGbp(totalPipeline);
   const elWt = document.getElementById('hdr-weighted'); if (elWt) elWt.textContent = fmtGbp(weighted);
   const elWon = document.getElementById('hdr-won'); if (elWon) elWon.textContent = fmtGbp(won);
@@ -1794,8 +1796,8 @@ function updateHeaderPills() {
 
 function renderPipelineStats() {
   const el = document.getElementById('pipeline-stats');
-  const stages = ['PROSPECT','QUALIFIED','PROPOSAL','NEGOTIATION','WON','LOST'];
-  const stageColors = {PROSPECT:'#94a3b8',QUALIFIED:'#3b82f6',PROPOSAL:'#a855f7',NEGOTIATION:'#f59e0b',WON:'#22c55e',LOST:'#ef4444'};
+  const stages = ['PROSPECT','QUALIFIED','PROPOSAL','NEGOTIATION','WON','SHIPPED','LOST'];
+  const stageColors = {PROSPECT:'#94a3b8',QUALIFIED:'#3b82f6',PROPOSAL:'#a855f7',NEGOTIATION:'#f59e0b',WON:'#22c55e',SHIPPED:'#06b6d4',LOST:'#ef4444'};
   let html = '';
   stages.forEach(stage => {
     const row = SUMMARY.by_stage?.find(r=>r.stage===stage) || {};
@@ -1873,7 +1875,7 @@ function renderPipelineTable() {
     const weighted = ((d.opportunity_gbp||0)*(d.confidence||0)/100);
     const upside = d.potential_gbp && d.opportunity_gbp ? Math.max(0, d.potential_gbp - d.opportunity_gbp) : 0;
     const due = d.next_action_date;
-    const dueClass = due && due < new Date().toISOString().split('T')[0] && !['WON','LOST'].includes(d.stage) ? 'overdue' : '';
+    const dueClass = due && due < new Date().toISOString().split('T')[0] && !['WON','SHIPPED','LOST'].includes(d.stage) ? 'overdue' : '';
     return `<tr class="clickable-row" onclick="openDealModal('${d.id}')">
       <td><strong>${d.account_name}</strong></td>
       <td><span class="badge badge-${(d.account_type||'new').toLowerCase()}">${d.account_type||'—'}</span></td>
@@ -1909,8 +1911,8 @@ function sortPipeline(key) {
 function renderKanban() {
   const rep = document.getElementById('kb-rep')?.value || 'ALL';
   const month = document.getElementById('kb-month')?.value || 'ALL';
-  const stages = ['PROSPECT','QUALIFIED','PROPOSAL','NEGOTIATION','WON'];
-  const stageColors = {PROSPECT:'#94a3b8',QUALIFIED:'#3b82f6',PROPOSAL:'#a855f7',NEGOTIATION:'#f59e0b',WON:'#22c55e'};
+  const stages = ['PROSPECT','QUALIFIED','PROPOSAL','NEGOTIATION','WON','SHIPPED'];
+  const stageColors = {PROSPECT:'#94a3b8',QUALIFIED:'#3b82f6',PROPOSAL:'#a855f7',NEGOTIATION:'#f59e0b',WON:'#22c55e',SHIPPED:'#06b6d4'};
 
   // Resolve team filter to a rep list
   let repFilter;
@@ -1978,7 +1980,7 @@ function renderKanban() {
       const committed = DEALS.filter(d =>
         d.rep === rep && d.stage !== 'LOST' &&
         (d.close_target_date||'').slice(0,7) === pk &&
-        (d.stage === 'WON' || (d.confidence||0) >= 90)
+        (['WON','SHIPPED'].includes(d.stage) || (d.confidence||0) >= 90)
       ).reduce((s,d) => s + (d.opportunity_gbp || d.potential_gbp || 0), 0);
       const pipeline20 = DEALS.filter(d => d.rep === rep && !['LOST'].includes(d.stage) && (d.close_target_date||'').slice(0,7) === pk).reduce((s,d) => s + (d.opportunity_gbp || d.potential_gbp || 0), 0);
       const coverage = repBudget > 0 ? Math.round(committed / repBudget * 100) : null;
@@ -2183,14 +2185,14 @@ function renderCEOView() {
     return repList.reduce((s, r) => s + repTarget(r), 0);
   }
 
-  // Get 90%+ confidence pipeline for a rep in this period (WON always counts)
+  // Get 90%+ confidence pipeline for a rep in this period (WON/SHIPPED always counts)
   function repCommitted(rep) {
     return DEALS.filter(d => {
       if (d.stage === 'LOST') return false;
       if (d.rep !== rep) return false;
       const closeMonth = (d.close_target_date || '').slice(0, 7);
       if (closeMonth !== pk) return false;
-      return d.stage === 'WON' || (d.confidence || 0) >= 90;
+      return ['WON','SHIPPED'].includes(d.stage) || (d.confidence || 0) >= 90;
     });
   }
   function teamCommitted(repList) {
@@ -2255,7 +2257,7 @@ function renderCEOView() {
   function repBand(rep, minConf, maxConf) {
     return DEALS.filter(d => {
       if (d.rep !== rep) return false;
-      if (['LOST','WON'].includes(d.stage)) return false;
+      if (['LOST','WON','SHIPPED'].includes(d.stage)) return false;
       const c = d.confidence || 0;
       return c >= minConf && c < maxConf;
     });
@@ -2321,10 +2323,10 @@ function renderMarketOpportunity() {
   // Current Henri Lloyd revenue — from b2b_lifetime_gbp on active customers
   const currentRevenue = ukAccounts.reduce((s, d) => s + (d.b2b_lifetime_gbp || 0), 0);
 
-  // Active pipeline (all non-lost, non-won deals)
-  const activePipeline = DEALS.filter(d => !['WON','LOST'].includes(d.stage))
+  // Active pipeline (all non-lost, non-won, non-shipped deals)
+  const activePipeline = DEALS.filter(d => !['WON','SHIPPED','LOST'].includes(d.stage))
     .reduce((s, d) => s + (d.opportunity_gbp || 0), 0);
-  const wonRevenue = DEALS.filter(d => d.stage === 'WON')
+  const wonRevenue = DEALS.filter(d => ['WON','SHIPPED'].includes(d.stage))
     .reduce((s, d) => s + (d.opportunity_gbp || 0), 0);
 
   const penetrationPct = tam > 0 ? (currentRevenue / tam * 100) : 0;
@@ -4023,7 +4025,7 @@ function buildPipelineStatusMap() {
   const map = {};
   DEALS.forEach(d => {
     const key = (d.account_name || d.org_name || '').toLowerCase().trim();
-    if (!map[key] || d.stage === 'WON') map[key] = d.stage;
+    if (!map[key] || ['WON','SHIPPED'].includes(d.stage)) map[key] = d.stage;
   });
   return map;
 }
@@ -4032,7 +4034,7 @@ function buildPipelineDealMap() {
   const map = {};
   DEALS.forEach(d => {
     const key = (d.account_name || d.org_name || '').toLowerCase().trim();
-    if (!map[key] || d.stage === 'WON') map[key] = d;
+    if (!map[key] || ['WON','SHIPPED'].includes(d.stage)) map[key] = d;
   });
   return map;
 }
@@ -4177,7 +4179,8 @@ function renderOpportunities() {
     // Pipeline status
     const ps = d._pipe_status;
     let psHtml = '<span class="ps-none">—</span>';
-    if (ps === 'WON') psHtml = '<span class="pipeline-status-badge ps-won">Won</span>';
+    if (ps === 'SHIPPED') psHtml = '<span class="pipeline-status-badge" style="background:rgba(6,182,212,0.15);color:#06b6d4;border:1px solid rgba(6,182,212,0.3)">Shipped</span>';
+    else if (ps === 'WON') psHtml = '<span class="pipeline-status-badge ps-won">Won</span>';
     else if (ps) psHtml = `<span class="pipeline-status-badge ps-active">${ps.toLowerCase()}</span>`;
 
     const cc = d.country_code || '';
