@@ -1368,9 +1368,18 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
 
 <div id="section-ceo" class="atlas-section">
   <!-- Period selector -->
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
     <span style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);">Month</span>
     <select id="ceo-month" onchange="renderCEOView()" style="font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);"></select>
+  </div>
+
+  <!-- AI narrative -->
+  <div class="card" id="ceo-ai-card" style="margin-bottom:20px;border-left:3px solid var(--gold);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);">Intelligence Summary</div>
+      <button id="ceo-ai-refresh" onclick="renderCEONarrative()" style="font-size:10px;padding:3px 10px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;letter-spacing:.5px;">↻ Refresh</button>
+    </div>
+    <div id="ceo-ai-narrative" style="font-size:13px;line-height:1.65;color:var(--text);"></div>
   </div>
 
   <!-- Channel budget bars -->
@@ -2235,41 +2244,56 @@ function renderCEOView() {
     const target = teamTarget(repList, teamSentinel);
     const committed = teamCommitted(repList);
     const committedGbp = sumGbp(committed);
+    const shippedGbp = DEALS.filter(d =>
+      repList.includes(d.rep) && d.stage === 'SHIPPED' &&
+      (d.close_target_date||'').slice(0,7) === pk
+    ).reduce((s,d) => s+(d.opportunity_gbp||0),0);
     const pct = target > 0 ? Math.round(committedGbp / target * 100) : null;
+    const shipPct = target > 0 ? Math.min(100, Math.round(shippedGbp / target * 100)) : 0;
     const barColor = pct === null ? 'var(--teal)' : pct >= 100 ? 'var(--green)' : pct >= 50 ? '#f97316' : 'var(--red)';
     const barW = pct !== null ? Math.min(100, pct) : 0;
+
+    // Rep rows: fixed 4-column grid so columns align
+    const repRows = repList.map(rep => {
+      const rt = repTarget(rep);
+      const rc = sumGbp(repCommitted(rep));
+      const rs = DEALS.filter(d => d.rep===rep && d.stage==='SHIPPED' && (d.close_target_date||'').slice(0,7)===pk)
+                      .reduce((s,d)=>s+(d.opportunity_gbp||0),0);
+      const rp = rt > 0 ? Math.round(rc/rt*100) : null;
+      const rc2 = rp !== null ? (rp>=100?'var(--green)':rp>=50?'#f97316':'var(--red)') : 'var(--text-muted)';
+      return `<div style="display:grid;grid-template-columns:1fr 90px 90px 52px;gap:0;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:13px;">${rep.split(' ')[0]} ${rep.split(' ').slice(-1)[0]}</span>
+        <span style="text-align:right;font-size:12px;color:var(--text-muted);">${rt?'£'+rt.toLocaleString():'—'}</span>
+        <span style="text-align:right;font-size:13px;font-weight:700;color:${rc2};">${rc?'£'+rc.toLocaleString():'£0'}</span>
+        <span style="text-align:right;font-size:12px;font-weight:700;color:${rc2};">${rp!==null?rp+'%':'—'}</span>
+      </div>`;
+    }).join('');
 
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
         <span style="font-size:12px;color:var(--text-muted);">Budget ${ceoFmtMonth(pk)}</span>
         <span style="font-size:20px;font-weight:700;color:var(--gold);">${target ? '£'+target.toLocaleString() : '—'}</span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
         <span style="font-size:12px;color:var(--text-muted);">90%+ committed</span>
         <span style="font-size:20px;font-weight:700;color:${barColor};">${committedGbp ? '£'+committedGbp.toLocaleString() : '—'}</span>
       </div>
-      <div style="background:var(--card2);border-radius:4px;height:8px;margin-bottom:12px;overflow:hidden;">
-        <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px;transition:width .4s;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+        <span style="font-size:12px;color:var(--text-muted);">Shipped</span>
+        <span style="font-size:16px;font-weight:700;color:#06b6d4;">${shippedGbp ? '£'+shippedGbp.toLocaleString() : '£0'}</span>
+      </div>
+      <div style="background:var(--card2);border-radius:4px;height:8px;margin-bottom:12px;overflow:hidden;position:relative;">
+        <div style="position:absolute;left:0;top:0;height:100%;width:${barW}%;background:${barColor};border-radius:4px;transition:width .4s;"></div>
+        <div style="position:absolute;left:0;top:0;height:100%;width:${shipPct}%;background:#06b6d4;border-radius:4px;opacity:0.8;transition:width .4s;"></div>
       </div>
       <div style="font-size:13px;font-weight:700;color:${barColor};margin-bottom:14px;">
         ${pct !== null ? pct+'% of budget covered at 90%+ confidence' : 'No budget set for this month'}
       </div>
-      <div style="border-top:1px solid var(--border);padding-top:10px;">
-        ${repList.map(rep => {
-          const rt = repTarget(rep);
-          const rc = sumGbp(repCommitted(rep));
-          const rp = rt > 0 ? Math.round(rc/rt*100) : null;
-          const rc2 = rp !== null ? (rp>=100?'var(--green)':rp>=50?'#f97316':'var(--red)') : 'var(--text-muted)';
-          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
-            <span style="font-size:13px;">${rep.split(' ')[0]} ${rep.split(' ').slice(-1)[0]}</span>
-            <div style="text-align:right;">
-              <span style="font-size:12px;color:var(--text-muted);">${rt?'£'+rt.toLocaleString():'no target'}</span>
-              <span style="margin:0 6px;color:var(--border);">→</span>
-              <span style="font-size:13px;font-weight:700;color:${rc2};">${rc?'£'+rc.toLocaleString():'£0'}</span>
-              ${rp !== null ? `<span style="font-size:11px;color:${rc2};margin-left:4px;">(${rp}%)</span>` : ''}
-            </div>
-          </div>`;
-        }).join('')}
+      <div style="border-top:1px solid var(--border);padding-top:8px;">
+        <div style="display:grid;grid-template-columns:1fr 90px 90px 52px;gap:0;padding:0 0 6px;font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);margin-bottom:2px;">
+          <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">Committed</span><span style="text-align:right">Cover</span>
+        </div>
+        ${repRows}
       </div>`;
   }
 
@@ -2279,22 +2303,27 @@ function renderCEOView() {
   // Rep detail table
   const repEl = document.getElementById('ceo-rep-detail');
   const allReps = [...CEO_WHOLESALE, ...CEO_CORPORATE];
-  // Exclusive confidence bands — all open deals for this rep, no date filter
-  // (close date filter only applies to committed/90%+ column which tracks against monthly budget)
+  // Confidence bands filtered to the selected month's close date
   function repBand(rep, minConf, maxConf) {
     return DEALS.filter(d => {
       if (d.rep !== rep) return false;
       if (['LOST','WON','SHIPPED'].includes(d.stage)) return false;
+      if ((d.close_target_date||'').slice(0,7) !== pk) return false;
       const c = d.confidence || 0;
       return c >= minConf && c < maxConf;
     });
   }
-  const cols = '2fr 1fr 1fr 1fr 1fr 1fr 1fr';
-  repEl.innerHTML = `<div style="display:grid;grid-template-columns:${cols};gap:0;font-size:10px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
-    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20–49%</span><span style="text-align:right">50–69%</span><span style="text-align:right">70–89%</span><span style="text-align:right">90%+ / Won</span><span style="text-align:right">Coverage</span>
+  function repShipped(rep) {
+    return DEALS.filter(d => d.rep===rep && d.stage==='SHIPPED' && (d.close_target_date||'').slice(0,7)===pk)
+                .reduce((s,d)=>s+(d.opportunity_gbp||0),0);
+  }
+  const cols = '2fr 90px 80px 80px 80px 100px 80px 60px';
+  repEl.innerHTML = `<div style="display:grid;grid-template-columns:${cols};gap:0;font-size:9px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20–49%</span><span style="text-align:right">50–69%</span><span style="text-align:right">70–89%</span><span style="text-align:right">90%+/Won</span><span style="text-align:right;color:#06b6d4;">Shipped</span><span style="text-align:right">Cover</span>
   </div>` + allReps.map(rep => {
     const rt = repTarget(rep);
     const rc = sumGbp(repCommitted(rep));
+    const rs = repShipped(rep);
     const p20 = sumGbp(repBand(rep, 20, 50));
     const p50 = sumGbp(repBand(rep, 50, 70));
     const p70 = sumGbp(repBand(rep, 70, 90));
@@ -2312,6 +2341,7 @@ function renderCEOView() {
       <div style="text-align:right;font-size:12px;color:var(--text-muted);">${fmt(p50)}</div>
       <div style="text-align:right;font-size:12px;color:var(--text-muted);">${fmt(p70)}</div>
       <div style="text-align:right;font-size:13px;font-weight:700;color:${col};">${rc ? '£'+rc.toLocaleString() : '<span style="color:var(--text-muted)">£0</span>'}</div>
+      <div style="text-align:right;font-size:13px;font-weight:700;color:#06b6d4;">${rs ? '£'+rs.toLocaleString() : '<span style="color:var(--text-muted)">—</span>'}</div>
       <div style="text-align:right;font-size:13px;font-weight:700;color:${col};">${rp !== null ? rp+'%' : '<span style="color:var(--text-muted)">—</span>'}</div>
     </div>`;
   }).join('');
@@ -2337,6 +2367,102 @@ function renderCEOView() {
     </div>`).join('');
 
   renderMarketOpportunity();
+  renderCEONarrative();
+}
+
+// ── AI narrative ──────────────────────────────────────────────────────────────
+
+function renderCEONarrative() {
+  const el = document.getElementById('ceo-ai-narrative');
+  if (!el) return;
+
+  const pk = ceoPeriodKey();
+  const monthLabel = ceoFmtMonth(pk);
+  const targets = FORECAST_DATA.targets || [];
+  const allReps = [...CEO_WHOLESALE, ...CEO_CORPORATE];
+
+  function repTarget(rep) {
+    const row = targets.find(t => t.rep === rep && t.period_key === pk);
+    return row ? (row.target_gbp || 0) : 0;
+  }
+  function repCommittedGbp(rep) {
+    return DEALS.filter(d =>
+      d.rep === rep && d.stage !== 'LOST' &&
+      (d.close_target_date||'').slice(0,7) === pk &&
+      (['WON','SHIPPED'].includes(d.stage) || (d.confidence||0) >= 90)
+    ).reduce((s,d) => s+(d.opportunity_gbp||0), 0);
+  }
+  function repShippedGbp(rep) {
+    return DEALS.filter(d => d.rep===rep && d.stage==='SHIPPED' && (d.close_target_date||'').slice(0,7)===pk)
+                .reduce((s,d) => s+(d.opportunity_gbp||0), 0);
+  }
+
+  const wTarget = CEO_WHOLESALE.reduce((s,r)=>s+repTarget(r),0);
+  const cTarget = CEO_CORPORATE.reduce((s,r)=>s+repTarget(r),0);
+  const wCommitted = CEO_WHOLESALE.reduce((s,r)=>s+repCommittedGbp(r),0);
+  const cCommitted = CEO_CORPORATE.reduce((s,r)=>s+repCommittedGbp(r),0);
+  const wShipped = CEO_WHOLESALE.reduce((s,r)=>s+repShippedGbp(r),0);
+  const cShipped = CEO_CORPORATE.reduce((s,r)=>s+repShippedGbp(r),0);
+  const totalShipped = wShipped + cShipped;
+  const totalCommitted = wCommitted + cCommitted;
+  const totalTarget = wTarget + cTarget;
+  const wPct = wTarget > 0 ? Math.round(wCommitted/wTarget*100) : null;
+  const cPct = cTarget > 0 ? Math.round(cCommitted/cTarget*100) : null;
+
+  // Stale, overdue, at-risk
+  const stale = (SUMMARY.stale_deals || []).filter(d => allReps.includes(d.rep));
+  const atRisk = allReps.map(rep => {
+    const rt = repTarget(rep);
+    const rc = repCommittedGbp(rep);
+    const pct = rt > 0 ? Math.round(rc/rt*100) : null;
+    return {rep, rt, rc, pct};
+  }).filter(r => r.pct !== null && r.pct < 50 && r.rt > 0);
+
+  // Top committed deal
+  const topDeal = DEALS.filter(d =>
+    allReps.includes(d.rep) && !['LOST'].includes(d.stage) &&
+    (d.close_target_date||'').slice(0,7) === pk &&
+    (['WON','SHIPPED'].includes(d.stage) || (d.confidence||0) >= 90)
+  ).sort((a,b)=>(b.opportunity_gbp||0)-(a.opportunity_gbp||0))[0];
+
+  // Build narrative
+  const fmt = v => '£'+(v||0).toLocaleString();
+  const lines = [];
+
+  // THE GOOD
+  const goods = [];
+  if (wPct !== null && wPct >= 80) goods.push(`Wholesale is at ${wPct}% coverage (${fmt(wCommitted)} vs ${fmt(wTarget)} target)`);
+  if (cPct !== null && cPct >= 80) goods.push(`Corporate is at ${cPct}% coverage (${fmt(cCommitted)} vs ${fmt(cTarget)} target)`);
+  if (totalShipped > 0) goods.push(`${fmt(totalShipped)} has physically shipped this month (${fmt(wShipped)} wholesale, ${fmt(cShipped)} corporate)`);
+  if (topDeal) goods.push(`Largest committed deal: ${topDeal.account_name} at ${fmt(topDeal.opportunity_gbp||0)} with ${topDeal.rep}`);
+  if (goods.length) {
+    lines.push(`<div style="margin-bottom:10px;"><span style="font-weight:700;color:var(--green);">✓ The Good</span><br>${goods.map(g=>'<span style="color:var(--text-muted)">· </span>'+g).join('<br>')}</div>`);
+  }
+
+  // THE BAD
+  const bads = [];
+  if (wPct !== null && wPct < 80 && wPct >= 50) bads.push(`Wholesale at ${wPct}% — ${fmt(wTarget-wCommitted)} gap to close`);
+  if (cPct !== null && cPct < 80 && cPct >= 50) bads.push(`Corporate at ${cPct}% — ${fmt(cTarget-cCommitted)} gap to close`);
+  if (stale.length > 0) bads.push(`${stale.length} deal${stale.length>1?'s':''} with no activity in 7+ days`);
+  if (bads.length) {
+    lines.push(`<div style="margin-bottom:10px;"><span style="font-weight:700;color:#f97316;">⚠ The Bad</span><br>${bads.map(b=>'<span style="color:var(--text-muted)">· </span>'+b).join('<br>')}</div>`);
+  }
+
+  // THE UGLY
+  const uglies = [];
+  if (wPct !== null && wPct < 50) uglies.push(`Wholesale critically under at ${wPct}% — ${fmt(wTarget-wCommitted)} short`);
+  if (cPct !== null && cPct < 50) uglies.push(`Corporate critically under at ${cPct}% — ${fmt(cTarget-cCommitted)} short`);
+  atRisk.forEach(r => uglies.push(`${r.rep.split(' ')[0]} ${r.rep.split(' ').slice(-1)[0]} at ${r.pct}% coverage — ${fmt(r.rt-r.rc)} needed`));
+  if (uglies.length) {
+    lines.push(`<div><span style="font-weight:700;color:var(--red);">✗ The Ugly</span><br>${uglies.map(u=>'<span style="color:var(--text-muted)">· </span>'+u).join('<br>')}</div>`);
+  }
+
+  if (!lines.length) {
+    el.innerHTML = `<span style="color:var(--text-muted);">No data available for ${monthLabel}.</span>`;
+    return;
+  }
+
+  el.innerHTML = `<div style="font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;">${monthLabel}</div>` + lines.join('');
 }
 
 function renderMarketOpportunity() {
