@@ -2317,11 +2317,14 @@ function renderCEOView() {
     return DEALS.filter(d => d.rep===rep && d.stage==='SHIPPED' && (d.close_target_date||'').slice(0,7)===pk)
                 .reduce((s,d)=>s+(d.opportunity_gbp||0),0);
   }
-  const cols = '2fr 90px 80px 80px 80px 110px 24px 110px 60px';
+  const cols = '2fr 1fr 1fr 1fr 1fr 1.2fr 1.2fr 0.7fr';
   const K = v => v ? '£'+Math.round(v).toLocaleString() : null;
   const dash = '<span style="color:var(--text-muted)">—</span>';
+  // Shipped header/cells get left border to visually separate from Won
+  const shipHdrStyle = 'text-align:right;color:#1e3a8a;padding-left:16px;border-left:1px solid var(--border);';
+  const shipCellStyle = 'text-align:right;font-size:13px;font-weight:700;color:#1e3a8a;padding-left:16px;border-left:1px solid var(--border);';
   repEl.innerHTML = `<div style="display:grid;grid-template-columns:${cols};gap:0;font-size:9px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;align-items:end;">
-    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20–49%</span><span style="text-align:right">50–69%</span><span style="text-align:right">70–89%</span><span style="text-align:right;color:#3b82f6;">90%+/Won</span><span></span><span style="text-align:right;color:#1e3a8a;">Shipped</span><span style="text-align:right">Cover</span>
+    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20–49%</span><span style="text-align:right">50–69%</span><span style="text-align:right">70–89%</span><span style="text-align:right;color:#3b82f6;">90%+/Won</span><span style="${shipHdrStyle}">Shipped</span><span style="text-align:right">Cover</span>
   </div>` + allReps.map(rep => {
     const rt = repTarget(rep);
     const rc = sumGbp(repCommitted(rep));
@@ -2342,8 +2345,7 @@ function renderCEOView() {
       <div style="text-align:right;font-size:13px;color:var(--text-muted);">${K(p50)||dash}</div>
       <div style="text-align:right;font-size:13px;color:var(--text-muted);">${K(p70)||dash}</div>
       <div style="text-align:right;font-size:13px;font-weight:700;color:#3b82f6;">${K(rc)||'<span style="color:var(--text-muted)">£0</span>'}</div>
-      <div></div>
-      <div style="text-align:right;font-size:13px;font-weight:700;color:#1e3a8a;">${K(rs)||dash}</div>
+      <div style="${shipCellStyle}">${K(rs)||dash}</div>
       <div style="text-align:right;font-size:13px;font-weight:700;color:${col};">${rp !== null ? rp+'%' : dash}</div>
     </div>`;
   }).join('');
