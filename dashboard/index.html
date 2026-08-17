@@ -2263,24 +2263,24 @@ function renderCEOView() {
       const rc2 = rp !== null ? (rp>=100?'var(--green)':rp>=50?'#f97316':'var(--red)') : 'var(--text-muted)';
       return `<div style="display:grid;grid-template-columns:1fr 90px 90px 52px;gap:0;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);">
         <span style="font-size:13px;">${rep.split(' ')[0]} ${rep.split(' ').slice(-1)[0]}</span>
-        <span style="text-align:right;font-size:12px;color:var(--text-muted);">${rt?'£'+rt.toLocaleString():'—'}</span>
-        <span style="text-align:right;font-size:13px;font-weight:700;color:#3b82f6;">${rc?'£'+rc.toLocaleString():'£0'}</span>
-        <span style="text-align:right;font-size:12px;font-weight:700;color:${rc2};">${rp!==null?rp+'%':'—'}</span>
+        <span style="text-align:right;font-size:13px;color:var(--text-muted);">${rt?'£'+Math.round(rt).toLocaleString():'—'}</span>
+        <span style="text-align:right;font-size:13px;font-weight:700;color:#3b82f6;">${rc?'£'+Math.round(rc).toLocaleString():'£0'}</span>
+        <span style="text-align:right;font-size:13px;font-weight:700;color:${rc2};">${rp!==null?rp+'%':'—'}</span>
       </div>`;
     }).join('');
 
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
         <span style="font-size:12px;color:var(--text-muted);">Budget ${ceoFmtMonth(pk)}</span>
-        <span style="font-size:20px;font-weight:700;color:var(--gold);">${target ? '£'+target.toLocaleString() : '—'}</span>
+        <span style="font-size:20px;font-weight:700;color:var(--gold);">${target ? '£'+Math.round(target).toLocaleString() : '—'}</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
         <span style="font-size:12px;color:var(--text-muted);">90%+ committed</span>
-        <span style="font-size:20px;font-weight:700;color:#3b82f6;">${committedGbp ? '£'+committedGbp.toLocaleString() : '—'}</span>
+        <span style="font-size:20px;font-weight:700;color:#3b82f6;">${committedGbp ? '£'+Math.round(committedGbp).toLocaleString() : '—'}</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
         <span style="font-size:12px;color:var(--text-muted);">Shipped</span>
-        <span style="font-size:16px;font-weight:700;color:#1e3a8a;">${shippedGbp ? '£'+shippedGbp.toLocaleString() : '£0'}</span>
+        <span style="font-size:20px;font-weight:700;color:#1e3a8a;">${shippedGbp ? '£'+Math.round(shippedGbp).toLocaleString() : '£0'}</span>
       </div>
       <div style="background:var(--card2);border-radius:4px;height:8px;margin-bottom:12px;overflow:hidden;position:relative;">
         <div style="position:absolute;left:0;top:0;height:100%;width:${barW}%;background:#3b82f6;border-radius:4px;transition:width .4s;"></div>
@@ -2317,9 +2317,11 @@ function renderCEOView() {
     return DEALS.filter(d => d.rep===rep && d.stage==='SHIPPED' && (d.close_target_date||'').slice(0,7)===pk)
                 .reduce((s,d)=>s+(d.opportunity_gbp||0),0);
   }
-  const cols = '2fr 90px 80px 80px 80px 100px 80px 60px';
-  repEl.innerHTML = `<div style="display:grid;grid-template-columns:${cols};gap:0;font-size:9px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
-    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20–49%</span><span style="text-align:right">50–69%</span><span style="text-align:right">70–89%</span><span style="text-align:right">90%+/Won</span><span style="text-align:right;color:#1e3a8a;">Shipped</span><span style="text-align:right">Cover</span>
+  const cols = '2fr 90px 80px 80px 80px 110px 24px 110px 60px';
+  const K = v => v ? '£'+Math.round(v).toLocaleString() : null;
+  const dash = '<span style="color:var(--text-muted)">—</span>';
+  repEl.innerHTML = `<div style="display:grid;grid-template-columns:${cols};gap:0;font-size:9px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);text-transform:uppercase;padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;align-items:end;">
+    <span>Rep</span><span style="text-align:right">Budget</span><span style="text-align:right">20–49%</span><span style="text-align:right">50–69%</span><span style="text-align:right">70–89%</span><span style="text-align:right;color:#3b82f6;">90%+/Won</span><span></span><span style="text-align:right;color:#1e3a8a;">Shipped</span><span style="text-align:right">Cover</span>
   </div>` + allReps.map(rep => {
     const rt = repTarget(rep);
     const rc = sumGbp(repCommitted(rep));
@@ -2330,19 +2332,19 @@ function renderCEOView() {
     const rp = rt > 0 ? Math.round(rc/rt*100) : null;
     const col = rp !== null ? (rp>=100?'var(--green)':rp>=50?'#f97316':'var(--red)') : 'var(--text-muted)';
     const team = CEO_WHOLESALE.includes(rep) ? 'Wholesale' : 'Corporate';
-    const fmt = v => v ? '£'+v.toLocaleString() : '<span style="color:var(--text-muted)">—</span>';
     return `<div style="display:grid;grid-template-columns:${cols};gap:0;padding:10px 0;border-bottom:1px solid var(--border);align-items:center;">
       <div>
         <div style="font-size:13px;font-weight:600;">${rep}</div>
         <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${team}</div>
       </div>
-      <div style="text-align:right;font-size:13px;">${rt ? '£'+rt.toLocaleString() : '<span style="color:var(--text-muted)">—</span>'}</div>
-      <div style="text-align:right;font-size:12px;color:var(--text-muted);">${fmt(p20)}</div>
-      <div style="text-align:right;font-size:12px;color:var(--text-muted);">${fmt(p50)}</div>
-      <div style="text-align:right;font-size:12px;color:var(--text-muted);">${fmt(p70)}</div>
-      <div style="text-align:right;font-size:13px;font-weight:700;color:#3b82f6;">${rc ? '£'+rc.toLocaleString() : '<span style="color:var(--text-muted)">£0</span>'}</div>
-      <div style="text-align:right;font-size:13px;font-weight:700;color:#1e3a8a;">${rs ? '£'+rs.toLocaleString() : '<span style="color:var(--text-muted)">—</span>'}</div>
-      <div style="text-align:right;font-size:13px;font-weight:700;color:${col};">${rp !== null ? rp+'%' : '<span style="color:var(--text-muted)">—</span>'}</div>
+      <div style="text-align:right;font-size:13px;">${K(rt)||dash}</div>
+      <div style="text-align:right;font-size:13px;color:var(--text-muted);">${K(p20)||dash}</div>
+      <div style="text-align:right;font-size:13px;color:var(--text-muted);">${K(p50)||dash}</div>
+      <div style="text-align:right;font-size:13px;color:var(--text-muted);">${K(p70)||dash}</div>
+      <div style="text-align:right;font-size:13px;font-weight:700;color:#3b82f6;">${K(rc)||'<span style="color:var(--text-muted)">£0</span>'}</div>
+      <div></div>
+      <div style="text-align:right;font-size:13px;font-weight:700;color:#1e3a8a;">${K(rs)||dash}</div>
+      <div style="text-align:right;font-size:13px;font-weight:700;color:${col};">${rp !== null ? rp+'%' : dash}</div>
     </div>`;
   }).join('');
 
@@ -2426,17 +2428,19 @@ function renderCEONarrative() {
   ).sort((a,b)=>(b.opportunity_gbp||0)-(a.opportunity_gbp||0))[0];
 
   // Build narrative
-  const fmt = v => '£'+(v||0).toLocaleString();
+  const fmt = v => '£'+Math.round(v||0).toLocaleString();
   const lines = [];
+  const itemStyle = 'display:block;font-size:13px;line-height:1.7;';
+  const bullet = '<span style="color:var(--text-muted);margin-right:4px;">·</span>';
 
   // THE GOOD
   const goods = [];
-  if (wPct !== null && wPct >= 80) goods.push(`Wholesale is at ${wPct}% coverage (${fmt(wCommitted)} vs ${fmt(wTarget)} target)`);
-  if (cPct !== null && cPct >= 80) goods.push(`Corporate is at ${cPct}% coverage (${fmt(cCommitted)} vs ${fmt(cTarget)} target)`);
-  if (totalShipped > 0) goods.push(`${fmt(totalShipped)} has physically shipped this month (${fmt(wShipped)} wholesale, ${fmt(cShipped)} corporate)`);
-  if (topDeal) goods.push(`Largest committed deal: ${topDeal.account_name} at ${fmt(topDeal.opportunity_gbp||0)} with ${topDeal.rep}`);
+  if (wPct !== null && wPct >= 80) goods.push(`Wholesale at ${wPct}% coverage — ${fmt(wCommitted)} vs ${fmt(wTarget)} target`);
+  if (cPct !== null && cPct >= 80) goods.push(`Corporate at ${cPct}% coverage — ${fmt(cCommitted)} vs ${fmt(cTarget)} target`);
+  if (totalShipped > 0) goods.push(`${fmt(totalShipped)} physically shipped this month (${fmt(wShipped)} wholesale · ${fmt(cShipped)} corporate)`);
+  if (topDeal) goods.push(`Largest committed deal: ${topDeal.account_name} — ${fmt(topDeal.opportunity_gbp||0)} with ${topDeal.rep}`);
   if (goods.length) {
-    lines.push(`<div style="margin-bottom:10px;"><span style="font-weight:700;color:var(--green);">✓ The Good</span><br>${goods.map(g=>'<span style="color:var(--text-muted)">· </span>'+g).join('<br>')}</div>`);
+    lines.push(`<div style="margin-bottom:12px;"><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--green);">✓ The Good</span><div style="margin-top:4px;">${goods.map(g=>`<span style="${itemStyle}">${bullet}${g}</span>`).join('')}</div></div>`);
   }
 
   // THE BAD
@@ -2445,24 +2449,24 @@ function renderCEONarrative() {
   if (cPct !== null && cPct < 80 && cPct >= 50) bads.push(`Corporate at ${cPct}% — ${fmt(cTarget-cCommitted)} gap to close`);
   if (stale.length > 0) bads.push(`${stale.length} deal${stale.length>1?'s':''} with no activity in 7+ days`);
   if (bads.length) {
-    lines.push(`<div style="margin-bottom:10px;"><span style="font-weight:700;color:#f97316;">⚠ The Bad</span><br>${bads.map(b=>'<span style="color:var(--text-muted)">· </span>'+b).join('<br>')}</div>`);
+    lines.push(`<div style="margin-bottom:12px;"><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#f97316;">⚠ The Bad</span><div style="margin-top:4px;">${bads.map(b=>`<span style="${itemStyle}">${bullet}${b}</span>`).join('')}</div></div>`);
   }
 
   // THE UGLY
   const uglies = [];
-  if (wPct !== null && wPct < 50) uglies.push(`Wholesale critically under at ${wPct}% — ${fmt(wTarget-wCommitted)} short`);
-  if (cPct !== null && cPct < 50) uglies.push(`Corporate critically under at ${cPct}% — ${fmt(cTarget-cCommitted)} short`);
-  atRisk.forEach(r => uglies.push(`${r.rep.split(' ')[0]} ${r.rep.split(' ').slice(-1)[0]} at ${r.pct}% coverage — ${fmt(r.rt-r.rc)} needed`));
+  if (wPct !== null && wPct < 50) uglies.push(`Wholesale critically short at ${wPct}% — ${fmt(wTarget-wCommitted)} needed`);
+  if (cPct !== null && cPct < 50) uglies.push(`Corporate critically short at ${cPct}% — ${fmt(cTarget-cCommitted)} needed`);
+  atRisk.forEach(r => uglies.push(`${r.rep.split(' ')[0]} ${r.rep.split(' ').slice(-1)[0]} at ${r.pct}% — ${fmt(r.rt-r.rc)} to find`));
   if (uglies.length) {
-    lines.push(`<div><span style="font-weight:700;color:var(--red);">✗ The Ugly</span><br>${uglies.map(u=>'<span style="color:var(--text-muted)">· </span>'+u).join('<br>')}</div>`);
+    lines.push(`<div><span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--red);">✗ The Ugly</span><div style="margin-top:4px;">${uglies.map(u=>`<span style="${itemStyle}">${bullet}${u}</span>`).join('')}</div></div>`);
   }
 
   if (!lines.length) {
-    el.innerHTML = `<span style="color:var(--text-muted);">No data available for ${monthLabel}.</span>`;
+    el.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">No data available for ${monthLabel}.</span>`;
     return;
   }
 
-  el.innerHTML = `<div style="font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;">${monthLabel}</div>` + lines.join('');
+  el.innerHTML = lines.join('');
 }
 
 function renderMarketOpportunity() {
