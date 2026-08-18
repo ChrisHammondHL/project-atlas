@@ -40,6 +40,7 @@ USERS = {
     'ross':     {'password': generate_password_hash('Henri2026'), 'name': 'Ross Partridge',         'role': 'rep', 'rep': 'Ross Partridge'},
     'ross.partridge@henrilloyd.com': {'password': generate_password_hash('0000'), 'name': 'Ross Partridge', 'role': 'manager', 'rep': None},
     'ian':      {'password': generate_password_hash('Henri2026'), 'name': 'Ian Holtedahl-Finlay',   'role': 'rep', 'rep': 'Ian Holtedahl-Finlay'},
+    'ian.holtedahl-finlay@henrilloyd.com': {'password': generate_password_hash('12345678'), 'name': 'Ian Holtedahl-Finlay', 'role': 'rep', 'rep': 'Ian Holtedahl-Finlay'},
     'riccardo': {'password': generate_password_hash('Henri2026'), 'name': 'Riccardo Colla',         'role': 'rep', 'rep': 'Riccardo Colla'},
 }
 
