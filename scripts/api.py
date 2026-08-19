@@ -34,6 +34,7 @@ USERS = {
     'james':    {'password': generate_password_hash('Henri2026'), 'name': 'James Tinkler',          'role': 'rep', 'rep': 'James Tinkler'},
     'james.tinkler@henrilloyd.com': {'password': generate_password_hash('1234'), 'name': 'James Tinkler', 'role': 'manager', 'rep': None},
     'lars':     {'password': generate_password_hash('Henri2026'), 'name': 'Lars-Erik Heibek',       'role': 'rep', 'rep': 'Lars-Erik Heibek'},
+    'larserik.heibek@henrilloyd.com': {'password': generate_password_hash('12345678'), 'name': 'Lars-Erik Heibek', 'role': 'rep', 'rep': 'Lars-Erik Heibek'},
     'karl':     {'password': generate_password_hash('Henri2026'), 'name': 'Karl Zeitz',             'role': 'rep', 'rep': 'Karl Zeitz'},
     'john':     {'password': generate_password_hash('Henri2026'), 'name': 'John den Engelsman',     'role': 'rep', 'rep': 'John den Engelsman'},
     # Corporate reps
