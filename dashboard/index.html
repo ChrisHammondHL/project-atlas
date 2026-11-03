@@ -1121,6 +1121,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
     <div class="nav-tab" data-section="deals" onclick="switchTab('deals',this)">Customers</div>
     <div class="nav-tab" data-section="forecast" onclick="switchTab('forecast',this)">Forecast</div>
     <div class="nav-tab" data-section="targets" onclick="switchTab('targets',this)">Targets</div>
+    <div class="nav-tab" data-section="analytics" onclick="switchTab('analytics',this)">Analytics</div>
   </div>
   <div style="display:flex;align-items:center;padding:0 24px;flex:1;justify-content:flex-end;">
     <button class="btn btn-primary" onclick="openDealModal()">+ New Opportunity</button>
@@ -1463,6 +1464,64 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
           <button class="btn btn-primary" onclick="saveTarget()">Save Target</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Analytics Section -->
+<div id="section-analytics" class="atlas-section">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+    <div class="section-title" style="margin-bottom:0;">Account Analytics</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <select id="analytics-channel" onchange="renderAnalytics()" style="background:var(--navy2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;">
+        <option value="">All Channels</option>
+        <option value="WHOLESALE">Wholesale</option>
+        <option value="CORPORATE">Corporate</option>
+        <option value="DISTRIBUTOR">Distributor</option>
+      </select>
+      <select id="analytics-rep" onchange="renderAnalytics()" style="background:var(--navy2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;">
+        <option value="">All Reps</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- KPI cards -->
+  <div id="analytics-kpis" style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:28px;"></div>
+
+  <!-- Two col: Stage breakdown + Activity -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+    <div class="card" style="padding:20px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--text-muted);margin-bottom:16px;">PIPELINE BY STAGE</div>
+      <div id="analytics-stages"></div>
+    </div>
+    <div class="card" style="padding:20px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--text-muted);margin-bottom:16px;">WIN / LOSS BREAKDOWN</div>
+      <div id="analytics-winloss"></div>
+    </div>
+  </div>
+
+  <!-- Account table -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--text-muted);">ALL ACCOUNTS</div>
+      <input id="analytics-search" placeholder="Search accounts…" oninput="renderAnalytics()" style="background:var(--navy2);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;font-size:13px;width:220px;">
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">ACCOUNT</th>
+            <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">REP</th>
+            <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">STAGE</th>
+            <th style="padding:10px 16px;text-align:right;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">VALUE</th>
+            <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">LAST CONTACT</th>
+            <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">NEXT ACTION</th>
+            <th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">CLOSE TARGET</th>
+            <th style="padding:10px 16px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--text-muted);">CONF</th>
+          </tr>
+        </thead>
+        <tbody id="analytics-table-body"></tbody>
+      </table>
     </div>
   </div>
 </div>
@@ -4055,6 +4114,142 @@ function switchTab(name, el) {
   if (name === 'targets')  loadTargets();
   if (name === 'opportunities') { loadDeals().then(renderOpportunities); }
   if (name === 'home') renderHome();
+  if (name === 'analytics') { loadDeals().then(renderAnalytics); }
+}
+
+// ── Analytics ────────────────────────────────────────────────────────────────
+function renderAnalytics() {
+  if (!allDeals.length) return;
+
+  const channelFilter = document.getElementById('analytics-channel')?.value || '';
+  const repFilter     = document.getElementById('analytics-rep')?.value || '';
+  const search        = (document.getElementById('analytics-search')?.value || '').toLowerCase();
+
+  // Populate rep dropdown once
+  const repSel = document.getElementById('analytics-rep');
+  if (repSel && repSel.options.length <= 1) {
+    const reps = [...new Set(allDeals.filter(d=>d&&d.rep).map(d=>d.rep))].sort();
+    reps.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; repSel.appendChild(o); });
+    if (repFilter) repSel.value = repFilter;
+  }
+
+  // Filter deals
+  let deals = allDeals.filter(d => d && d.account_name);
+  if (channelFilter) {
+    const typeSet = channelFilter === 'WHOLESALE' ? WHOLESALE_TYPES : channelFilter === 'CORPORATE' ? CORPORATE_TYPES : DISTRIBUTOR_TYPES;
+    deals = deals.filter(d => typeSet.has(d.outlet_type));
+  }
+  if (repFilter) deals = deals.filter(d => d.rep === repFilter);
+  if (search)    deals = deals.filter(d => (d.account_name||'').toLowerCase().includes(search) || (d.rep||'').toLowerCase().includes(search));
+
+  const active   = deals.filter(d => !['WON','SHIPPED','LOST'].includes(d.stage));
+  const won      = deals.filter(d => ['WON','SHIPPED'].includes(d.stage));
+  const lost     = deals.filter(d => d.stage === 'LOST');
+  const shipped  = deals.filter(d => d.stage === 'SHIPPED');
+  const totalVal = active.reduce((s,d) => s+(d.opportunity_gbp||0), 0);
+  const wonVal   = won.reduce((s,d) => s+(d.opportunity_gbp||0), 0);
+  const winRate  = (won.length+lost.length) > 0 ? Math.round(won.length/(won.length+lost.length)*100) : 0;
+  const avgDeal  = won.length ? Math.round(wonVal/won.length) : 0;
+
+  // Last contact helper
+  const daysSince = d => {
+    const dt = d.last_activity_date || d.first_contact_date;
+    if (!dt) return null;
+    return Math.floor((Date.now() - new Date(dt)) / 86400000);
+  };
+  const overdue = active.filter(d => { const ds = daysSince(d); return ds !== null && ds > 30; });
+
+  // KPI cards
+  const kpiEl = document.getElementById('analytics-kpis');
+  if (kpiEl) kpiEl.innerHTML = [
+    ['Active Deals',    active.length,                    '#3b82f6'],
+    ['Pipeline Value',  '£'+Math.round(totalVal).toLocaleString(), '#f59e0b'],
+    ['Won Revenue',     '£'+Math.round(wonVal).toLocaleString(),   '#22c55e'],
+    ['Win Rate',        winRate+'%',                      '#a78bfa'],
+    ['Avg Deal (Won)',  avgDeal ? '£'+avgDeal.toLocaleString() : '—', '#e2e8f0'],
+    ['Overdue >30d',    overdue.length,                   overdue.length > 0 ? '#f97316' : '#22c55e'],
+  ].map(([label, val, color]) => `
+    <div class="card" style="padding:18px 20px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.7px;color:var(--text-muted);margin-bottom:8px;">${label.toUpperCase()}</div>
+      <div style="font-size:26px;font-weight:700;color:${color};font-variant-numeric:tabular-nums;">${val}</div>
+    </div>`).join('');
+
+  // Stage breakdown bars
+  const stages = ['PROSPECT','QUALIFIED','PROPOSAL','NEGOTIATION','WON','SHIPPED','LOST'];
+  const stageColors = {PROSPECT:'#64748b',QUALIFIED:'#3b82f6',PROPOSAL:'#f59e0b',NEGOTIATION:'#f97316',WON:'#22c55e',SHIPPED:'#1e3a8a',LOST:'#ef4444'};
+  const stageCounts = {};
+  deals.forEach(d => { stageCounts[d.stage] = (stageCounts[d.stage]||0) + 1; });
+  const maxCount = Math.max(1, ...Object.values(stageCounts));
+  const stagesEl = document.getElementById('analytics-stages');
+  if (stagesEl) stagesEl.innerHTML = stages.filter(s => stageCounts[s]).map(s => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:12px;color:var(--text);">${s.charAt(0)+s.slice(1).toLowerCase()}</span>
+        <span style="font-size:12px;font-weight:700;color:${stageColors[s]||'#94a3b8'};">${stageCounts[s]}</span>
+      </div>
+      <div style="background:rgba(255,255,255,0.06);border-radius:4px;height:6px;">
+        <div style="height:6px;border-radius:4px;background:${stageColors[s]||'#94a3b8'};width:${Math.round(stageCounts[s]/maxCount*100)}%;"></div>
+      </div>
+    </div>`).join('');
+
+  // Win/loss
+  const wlEl = document.getElementById('analytics-winloss');
+  if (wlEl) {
+    const total = won.length + lost.length;
+    const wonPct  = total ? Math.round(won.length/total*100) : 0;
+    const lostPct = total ? 100-wonPct : 0;
+    wlEl.innerHTML = `
+      <div style="display:flex;gap:24px;margin-bottom:20px;">
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:36px;font-weight:800;color:#22c55e;">${won.length}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">WON</div>
+        </div>
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:36px;font-weight:800;color:#ef4444;">${lost.length}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">LOST</div>
+        </div>
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:36px;font-weight:800;color:#1e3a8a;">${shipped.length}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">SHIPPED</div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.06);border-radius:6px;height:10px;overflow:hidden;">
+        <div style="display:flex;height:100%;">
+          <div style="background:#22c55e;width:${wonPct}%;"></div>
+          <div style="background:#ef4444;width:${lostPct}%;"></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text-muted);">
+        <span style="color:#22c55e;">${wonPct}% Won</span>
+        <span>Win rate from ${total} closed deals</span>
+        <span style="color:#ef4444;">${lostPct}% Lost</span>
+      </div>`;
+  }
+
+  // Account table
+  const tbody = document.getElementById('analytics-table-body');
+  if (!tbody) return;
+  const sorted = [...deals].sort((a,b) => (b.opportunity_gbp||0)-(a.opportunity_gbp||0));
+  const stageCol = {PROSPECT:'#64748b',QUALIFIED:'#3b82f6',PROPOSAL:'#f59e0b',NEGOTIATION:'#f97316',WON:'#22c55e',SHIPPED:'#1e3a8a',LOST:'#ef4444'};
+  tbody.innerHTML = sorted.map(d => {
+    const ds = daysSince(d);
+    const lastContact = d.last_activity_date || d.first_contact_date;
+    const lastStr = lastContact ? new Date(lastContact).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}) : '—';
+    const lastColor = ds === null ? 'var(--text-muted)' : ds > 30 ? '#f97316' : ds > 14 ? '#f59e0b' : '#22c55e';
+    const nextStr = d.next_action_date ? new Date(d.next_action_date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '—';
+    const closeStr = d.close_target_date ? new Date(d.close_target_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}) : '—';
+    const sc = stageCol[d.stage] || '#94a3b8';
+    return `<tr style="border-bottom:1px solid var(--border);cursor:pointer;" onclick="openDealModal('${d.id}')">
+      <td style="padding:11px 16px;font-size:13px;font-weight:600;color:var(--text);">${d.account_name}</td>
+      <td style="padding:11px 16px;font-size:12px;color:var(--text-muted);">${d.rep||'—'}</td>
+      <td style="padding:11px 16px;"><span style="font-size:11px;font-weight:700;color:${sc};background:${sc}22;padding:3px 8px;border-radius:4px;">${d.stage}</span></td>
+      <td style="padding:11px 16px;text-align:right;font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;">${d.opportunity_gbp ? '£'+Math.round(d.opportunity_gbp).toLocaleString() : '—'}</td>
+      <td style="padding:11px 16px;font-size:12px;color:${lastColor};">${lastStr}${ds!==null?' ('+ds+'d)':''}</td>
+      <td style="padding:11px 16px;font-size:12px;color:var(--text-muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${d.next_action||'—'}</td>
+      <td style="padding:11px 16px;font-size:12px;color:var(--text-muted);">${closeStr}</td>
+      <td style="padding:11px 16px;text-align:center;font-size:12px;font-weight:700;color:var(--text);">${d.confidence||0}%</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--text-muted);">No deals found</td></tr>';
 }
 
 // ── Est. opportunity: avg deal value per outlet type ────────────────────────
