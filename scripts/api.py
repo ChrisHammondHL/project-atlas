@@ -847,6 +847,34 @@ def create_organisation():
     return jsonify({'id': org_id, 'existing': False}), 201
 
 
+@app.route('/api/organisations/<oid>', methods=['PUT'])
+@login_required
+def update_organisation(oid):
+    data = request.json or {}
+    db = get_db()
+    existing = db.execute("SELECT id FROM organisations WHERE id=?", (oid,)).fetchone()
+    if not existing:
+        db.close()
+        return jsonify({'error': 'Not found'}), 404
+    allowed = ['name','outlet_type','status','is_b2b_customer','country_code','source_primary']
+    updates, params = [], []
+    for f in allowed:
+        if f in data:
+            updates.append(f"{f}=?")
+            params.append(data[f])
+    if not updates:
+        db.close()
+        return jsonify({'error': 'No valid fields'}), 400
+    updates.append("updated_at=?")
+    params.append(now_iso())
+    params.append(oid)
+    db.execute(f"UPDATE organisations SET {', '.join(updates)} WHERE id=?", params)
+    db.commit()
+    org = db.execute("SELECT id, name, is_b2b_customer FROM organisations WHERE id=?", (oid,)).fetchone()
+    db.close()
+    return jsonify(dict(org))
+
+
 @app.route('/api/organisations', methods=['GET'])
 @login_required
 def list_organisations():
