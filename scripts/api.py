@@ -269,7 +269,8 @@ def update_deal(pid):
 
     fields = ['account_name','account_type','outlet_type','positioning','rep',
               'stage','confidence','opportunity_gbp','potential_gbp','margin_pct','notes',
-              'next_action','next_action_date','close_target_date','won_date','lost_reason']
+              'next_action','next_action_date','close_target_date','won_date','lost_reason',
+              'org_id']
     updates = []
     params = []
     for f in fields:
