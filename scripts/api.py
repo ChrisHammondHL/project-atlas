@@ -867,9 +867,10 @@ def list_organisations():
         params.extend(codes)
 
     if source_filter == 'b2b':
-        where_clauses.append("o.is_b2b_customer = 1")
+        # Customers = has Shopify B2B account OR has a pipeline deal
+        where_clauses.append("(o.is_b2b_customer = 1 OR EXISTS (SELECT 1 FROM pipeline p WHERE p.org_id = o.id AND p.stage NOT IN ('LOST')))")
     elif source_filter == 'intel':
-        where_clauses.append("(o.is_b2b_customer IS NULL OR o.is_b2b_customer = 0)")
+        where_clauses.append("(o.is_b2b_customer IS NULL OR o.is_b2b_customer = 0) AND NOT EXISTS (SELECT 1 FROM pipeline p WHERE p.org_id = o.id AND p.stage NOT IN ('LOST'))")
 
     where_sql = ' AND '.join(where_clauses)
 
@@ -887,6 +888,7 @@ def list_organisations():
             op.recommended_approach, op.opportunity_types,
             l.town, l.county, l.country, l.postcode, l.country_code as loc_country_code,
             dig.website,
+            (SELECT p.stage FROM pipeline p WHERE p.org_id = o.id AND p.stage NOT IN ('LOST') ORDER BY p.created_at DESC LIMIT 1) as pipeline_stage,
             GROUP_CONCAT(bs.brand, '|') as brands_raw
         FROM organisations o
         LEFT JOIN commercial c ON c.org_id = o.id

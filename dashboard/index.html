@@ -4268,8 +4268,8 @@ function renderOpportunities() {
     // Market filter — direct country code match
     if (OPP_MARKET_FILTER && (d.country_code || '') !== OPP_MARKET_FILTER) return false;
     // Source filter
-    if (OPP_SOURCE_FILTER === 'b2b' && !d.is_b2b_customer) return false;
-    if (OPP_SOURCE_FILTER === 'intel' && d.is_b2b_customer) return false;
+    if (OPP_SOURCE_FILTER === 'b2b' && !d.is_b2b_customer && !d.pipeline_stage) return false;
+    if (OPP_SOURCE_FILTER === 'intel' && (d.is_b2b_customer || d.pipeline_stage)) return false;
     if (search) {
       const hay = [d.name, d.town, d.county, d.country, d.outlet_type, d.country_code].join(' ').toLowerCase();
       if (!hay.includes(search)) return false;
