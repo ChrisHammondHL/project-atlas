@@ -224,6 +224,27 @@ def create_deal():
     pid = 'PIPE_' + uuid.uuid4().hex[:8].upper()
     now = now_iso()
     db = get_db()
+    # Auto-create or find a customer record for this account
+    org_id = data.get('org_id')
+    if not org_id:
+        existing_org = db.execute(
+            "SELECT id FROM organisations WHERE LOWER(name)=LOWER(?)", (data['account_name'],)
+        ).fetchone()
+        if existing_org:
+            org_id = existing_org['id']
+        else:
+            org_id = 'ORG_' + uuid.uuid4().hex[:8].upper()
+            db.execute("""
+                INSERT INTO organisations
+                    (id, name, outlet_type, status, data_quality, confidence,
+                     source_primary, created_at, updated_at)
+                VALUES (?,?,?,?,?,?,?,?,?)
+            """, (
+                org_id, data['account_name'],
+                data.get('outlet_type', 'OTHER'),
+                'ACTIVE', 'MANUAL', 1.0, 'MANUAL_ENTRY', now, now
+            ))
+
     db.execute("""
         INSERT INTO pipeline
             (id, org_id, account_name, account_type, outlet_type, positioning,
@@ -233,7 +254,7 @@ def create_deal():
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     """, (
         pid,
-        data.get('org_id'),
+        org_id,
         data['account_name'],
         data.get('account_type', 'NEW'),
         data.get('outlet_type'),
