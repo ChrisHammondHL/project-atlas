@@ -1170,6 +1170,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
     <button class="chip-btn active" data-channel="" onclick="setChannelFilter(this)">All</button>
     <button class="chip-btn" data-channel="WHOLESALE" onclick="setChannelFilter(this)">Wholesale</button>
     <button class="chip-btn" data-channel="CORPORATE" onclick="setChannelFilter(this)">Corporate</button>
+    <button class="chip-btn" data-channel="DISTRIBUTOR" onclick="setChannelFilter(this)">Distributor</button>
     <div class="filter-sep"></div>
     <span class="filter-group-label">Category</span>
     <button class="chip-btn active" data-type="" onclick="setTypeFilter(this)">All</button>
@@ -1565,6 +1566,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
             <option value="CHARTER">Charter</option>
             <option value="HOSPITALITY">Hospitality</option>
             <option value="CORPORATE">Corporate</option>
+            <option value="DISTRIBUTOR">Distributor</option>
             <option value="EVENT">Event</option>
             <option value="OTHER">Other</option>
           </select>
@@ -4138,6 +4140,7 @@ let OPP_CHANNEL_FILTER = '';
 
 const WHOLESALE_TYPES = new Set(['MARINE_CHANDLER','OUTDOOR','PREMIUM_FASHION','DEPT_STORE','ONLINE','Wholesale']);
 const CORPORATE_TYPES = new Set(['MARINA','BOAT_DEALER','EVENT','CHARTER','SAILING_SCHOOL','YACHT_CLUB','CORPORATE']);
+const DISTRIBUTOR_TYPES = new Set(['DISTRIBUTOR']);
 
 function setChannelFilter(btn) {
   document.querySelectorAll('[data-channel]').forEach(b => b.classList.remove('active'));
@@ -4262,6 +4265,7 @@ function renderOpportunities() {
   let data = ALL_DATA.filter(d => {
     if (OPP_CHANNEL_FILTER === 'WHOLESALE' && !WHOLESALE_TYPES.has(d.outlet_type)) return false;
     if (OPP_CHANNEL_FILTER === 'CORPORATE' && !CORPORATE_TYPES.has(d.outlet_type)) return false;
+    if (OPP_CHANNEL_FILTER === 'DISTRIBUTOR' && !DISTRIBUTOR_TYPES.has(d.outlet_type)) return false;
     if (OPP_TYPE_FILTER && d.outlet_type !== OPP_TYPE_FILTER) return false;
     if (OPP_TIER_FILTER && d.score_tier !== OPP_TIER_FILTER) return false;
     if (region && OPP_MARKET_FILTER === 'GB' && d.county !== region) return false;
