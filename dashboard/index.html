@@ -1181,6 +1181,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
     <button class="chip-btn" data-type="PREMIUM_FASHION" onclick="setTypeFilter(this)">Premium Fashion</button>
     <button class="chip-btn" data-type="DEPT_STORE" onclick="setTypeFilter(this)">Dept Stores</button>
     <button class="chip-btn" data-type="OUTDOOR" onclick="setTypeFilter(this)">Outdoor</button>
+    <button class="chip-btn" data-type="SPORTING_GOODS" onclick="setTypeFilter(this)">Sporting Goods</button>
     <button class="chip-btn" data-type="CHARTER" onclick="setTypeFilter(this)">Charter</button>
     <button class="chip-btn" data-type="BOAT_DEALER" onclick="setTypeFilter(this)">Boat Dealer</button>
     <button class="chip-btn" data-type="SAILING_SCHOOL" onclick="setTypeFilter(this)">Sailing School</button>
@@ -1614,6 +1615,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
             <option value="DEPT_STORE">Department Store</option>
             <option value="PREMIUM_FASHION">Premium Fashion</option>
             <option value="OUTDOOR">Outdoor</option>
+            <option value="SPORTING_GOODS">Sporting Goods</option>
             <option value="ONLINE">Online</option>
             <option value="MARINE_CHANDLER">Marine Chandler</option>
             <option value="MARINA">Marina</option>
@@ -4333,7 +4335,7 @@ let OPP_MARKET_FILTER = '';
 let OPP_SOURCE_FILTER = '';
 let OPP_CHANNEL_FILTER = '';
 
-const WHOLESALE_TYPES = new Set(['MARINE_CHANDLER','OUTDOOR','PREMIUM_FASHION','DEPT_STORE','ONLINE','Wholesale']);
+const WHOLESALE_TYPES = new Set(['MARINE_CHANDLER','OUTDOOR','SPORTING_GOODS','PREMIUM_FASHION','DEPT_STORE','ONLINE','Wholesale']);
 const CORPORATE_TYPES = new Set(['MARINA','BOAT_DEALER','EVENT','CHARTER','SAILING_SCHOOL','YACHT_CLUB','CORPORATE']);
 const DISTRIBUTOR_TYPES = new Set(['DISTRIBUTOR']);
 
