@@ -1292,6 +1292,27 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
       <option value="EXISTING">Existing</option>
       <option value="LAPSED">Lapsed</option>
     </select>
+    <select class="filter" id="pl-outlet" onchange="renderPipelineTable()">
+      <option value="ALL">All Channels</option>
+      <option value="MARINE_CHANDLER">Marine Chandler</option>
+      <option value="MARINA">Marina</option>
+      <option value="YACHT_CLUB">Yacht Club</option>
+      <option value="SAILING_SCHOOL">Sailing School</option>
+      <option value="OUTDOOR">Outdoor</option>
+      <option value="SPORTING_GOODS">Sporting Goods</option>
+      <option value="PREMIUM_FASHION">Premium Fashion</option>
+      <option value="DEPT_STORE">Department Store</option>
+      <option value="ONLINE">Online</option>
+      <option value="BOAT_DEALER">Boat Dealer</option>
+      <option value="BOAT_BUILDER">Boat Builder</option>
+      <option value="BOAT_BROKER">Boat Broker</option>
+      <option value="CHARTER">Charter</option>
+      <option value="CORPORATE">Corporate</option>
+      <option value="DISTRIBUTOR">Distributor</option>
+      <option value="EVENT">Event</option>
+      <option value="HOSPITALITY">Hospitality</option>
+      <option value="OTHER">Other</option>
+    </select>
     <div class="toolbar-right">
       <span id="pl-count" style="font-size:12px;color:var(--text-muted);align-self:center;"></span>
     </div>
@@ -1913,6 +1934,7 @@ function renderPipelineTable() {
   const month = document.getElementById('pl-month').value;
   const conf = document.getElementById('pl-conf').value;
   const accType = document.getElementById('pl-type').value;
+  const outlet  = document.getElementById('pl-outlet')?.value || 'ALL';
 
   let rows = DEALS.filter(d => {
     if (search && !d.account_name.toLowerCase().includes(search)) return false;
@@ -1920,6 +1942,7 @@ function renderPipelineTable() {
     if (rep !== 'ALL' && d.rep !== rep) return false;
     if (month !== 'ALL' && (d.close_target_date||'').slice(0,7) !== month) return false;
     if (accType !== 'ALL' && d.account_type !== accType) return false;
+    if (outlet !== 'ALL' && d.outlet_type !== outlet) return false;
     if (conf === 'unlikely' && d.confidence > 50) return false;
     if (conf === 'likely' && (d.confidence < 51 || d.confidence > 89)) return false;
     if (conf === 'committed' && d.confidence < 90) return false;
