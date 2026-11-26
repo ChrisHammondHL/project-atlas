@@ -32,8 +32,8 @@ USERS = {
     'manager2': {'password': generate_password_hash('Henri2026'), 'name': 'Manager 2',              'role': 'manager', 'rep': None},
     'manager3': {'password': generate_password_hash('Henri2026'), 'name': 'Manager 3',              'role': 'manager', 'rep': None},
     # Wholesale reps
-    'james':    {'password': generate_password_hash('Henri2026'), 'name': 'James Tinkler',          'role': 'rep', 'rep': 'James Tinkler'},
-    'james.tinkler@henrilloyd.com': {'password': generate_password_hash('1234'), 'name': 'James Tinkler', 'role': 'manager', 'rep': None},
+    'tommy':    {'password': generate_password_hash('0000'), 'name': 'Tommy Entwistle',          'role': 'rep', 'rep': 'Tommy Entwistle'},
+    'tommy.entwistle@henrilloyd.com': {'password': generate_password_hash('0000'), 'name': 'Tommy Entwistle', 'role': 'rep', 'rep': 'Tommy Entwistle'},
     'lars':     {'password': generate_password_hash('Henri2026'), 'name': 'Lars-Erik Heibek',       'role': 'rep', 'rep': 'Lars-Erik Heibek'},
     'larserik.heibek@henrilloyd.com': {'password': generate_password_hash('12345678'), 'name': 'Lars-Erik Heibek', 'role': 'rep', 'rep': 'Lars-Erik Heibek'},
     'karl':     {'password': generate_password_hash('Henri2026'), 'name': 'Karl Zeitz',             'role': 'rep', 'rep': 'Karl Zeitz'},
@@ -972,7 +972,7 @@ def list_organisations():
 
 
 SALES_TEAM = [
-    'James Tinkler',
+    'Tommy Entwistle',
     'Lars-Erik Heibek',
     'Karl Zeitz',
     'John den Engelsman',
