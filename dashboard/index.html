@@ -865,6 +865,118 @@ body {
 /* ── Sections ── */
 .atlas-section { padding: 28px 28px 0 !important; }
 
+/* ── Sales Process ── */
+.sp-funnel-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.03); color: var(--text-muted);
+  font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  padding: 10px 18px; cursor: pointer; white-space: nowrap;
+  border-right: 1px solid var(--border); flex-shrink: 0;
+  transition: background .15s, color .15s;
+}
+.sp-funnel-btn:last-child { border-right: none; }
+.sp-funnel-btn:hover, .sp-funnel-btn.sp-active { background: rgba(201,168,76,0.08); color: var(--gold); }
+.sp-prob { color: rgba(255,255,255,0.3); font-weight: 500; }
+
+.sp-stage { margin-bottom: 6px; }
+.sp-connector { height: 24px; display: flex; justify-content: center; align-items: center; }
+.sp-connector::after { content:''; display:block; width:2px; height:20px; background: var(--border); border-radius:1px; }
+
+.sp-head {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px 20px; cursor: pointer; user-select: none; transition: border-color .15s;
+}
+.sp-head:hover { border-color: rgba(201,168,76,0.3); }
+.sp-head[aria-expanded="true"] { border-radius: 10px 10px 0 0; border-bottom-color: transparent; }
+
+.sp-num {
+  font-size: 11px; font-weight: 700; color: var(--gold);
+  background: rgba(201,168,76,0.1); border-radius: 50%;
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; letter-spacing: .04em;
+}
+.sp-info { flex: 1; min-width: 0; }
+.sp-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.sp-obj { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.5; }
+.sp-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; flex-shrink: 0; }
+.sp-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+.sp-pill-prob { background: rgba(201,168,76,0.12); color: var(--gold); }
+.sp-pill-vel { background: var(--card2); color: var(--text-muted); border: 1px solid var(--border); }
+.sp-pill-kpi { background: rgba(34,197,94,0.1); color: var(--green); }
+.sp-chev { flex-shrink: 0; margin-left: 8px; color: var(--text-muted); transition: transform .2s; }
+.sp-head[aria-expanded="false"] .sp-chev { transform: rotate(-90deg); }
+
+.sp-body {
+  background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-top: none;
+  border-radius: 0 0 10px 10px; padding: 20px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.sp-body.sp-collapsed { display: none; }
+
+.sp-gate {
+  grid-column: 1 / -1;
+  background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.2);
+  border-left: 3px solid var(--gold); border-radius: 8px; padding: 14px 16px;
+}
+.sp-gate p { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+.sp-block {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+}
+.sp-full { grid-column: 1 / -1; }
+.sp-block-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 10px;
+}
+.sp-gate .sp-block-label { color: var(--gold); }
+
+.sp-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.sp-list li { display: flex; gap: 8px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.sp-list li::before { content: '→'; color: var(--gold); flex-shrink: 0; font-size: 11px; margin-top: 2px; font-weight: 700; }
+
+.sp-qs { display: flex; flex-direction: column; gap: 8px; }
+.sp-q { background: var(--navy2); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; }
+.sp-q-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--gold); text-transform: uppercase; margin-bottom: 3px; }
+.sp-q-text { font-size: 12px; color: var(--text-muted); font-style: italic; line-height: 1.5; }
+
+.sp-doubts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
+.sp-d-item { display: flex; gap: 10px; align-items: flex-start; }
+.sp-d-letter { font-size: 20px; font-weight: 700; color: var(--gold); line-height: 1; flex-shrink: 0; width: 20px; }
+.sp-d-item > div { font-size: 12px; line-height: 1.4; }
+.sp-d-item strong { color: var(--text); display: block; font-size: 12px; font-weight: 600; }
+.sp-d-item span { color: var(--text-muted); }
+
+.sp-prop-step {
+  display: flex; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--border);
+}
+.sp-prop-last { border-bottom: none; }
+.sp-prop-n { font-size: 20px; font-weight: 700; color: rgba(255,255,255,0.1); line-height: 1; flex-shrink: 0; width: 22px; font-variant-numeric: tabular-nums; }
+.sp-prop-step strong { font-size: 13px; color: var(--text); font-weight: 600; }
+.sp-prop-step p { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.5; }
+
+.sp-role-card { background: var(--navy2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.sp-role-card strong { font-size: 13px; color: var(--text); display: block; margin-bottom: 4px; font-weight: 600; }
+.sp-role-card p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+.sp-weak-panel {
+  background: rgba(245,158,11,0.05); border: 1px solid var(--border);
+  border-top: 2px solid var(--amber); border-radius: 10px; padding: 22px; margin-bottom: 32px;
+}
+.sp-weak-title {
+  font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px; letter-spacing: .02em;
+}
+.sp-weak-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); margin-bottom: 4px; }
+.sp-weak-item p { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+.sp-fix { font-size: 12px; color: var(--green) !important; margin-top: 5px; font-weight: 500; }
+
+@media (max-width: 700px) {
+  .sp-body { grid-template-columns: 1fr; }
+  .sp-pills { display: none; }
+  .sp-doubts { grid-template-columns: 1fr; }
+  .sp-role-card ~ .sp-role-card ~ .sp-role-card { display: none; }
+}
+
 /* ── Cards ── */
 .card, .chart-card, .summary-card, .stat-card, .target-card, .rep-card,
 .county-card, .range-card, .data-table-wrap, .table-wrap {
@@ -1122,6 +1234,7 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
     <div class="nav-tab" data-section="forecast" onclick="switchTab('forecast',this)">Forecast</div>
     <div class="nav-tab" data-section="targets" onclick="switchTab('targets',this)">Targets</div>
     <div class="nav-tab" data-section="analytics" onclick="switchTab('analytics',this)">Analytics</div>
+    <div class="nav-tab" data-section="salesprocess" onclick="switchTab('salesprocess',this)">Sales Process</div>
   </div>
   <div style="display:flex;align-items:center;padding:0 24px;flex:1;justify-content:flex-end;">
     <button class="btn btn-primary" onclick="openDealModal()">+ New Opportunity</button>
@@ -1547,6 +1660,343 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
     </div>
   </div>
 </div>
+
+<!-- Sales Process Section -->
+<div id="section-salesprocess" class="atlas-section">
+  <div style="margin-bottom:28px;">
+    <div class="section-title" style="margin-bottom:4px;">Sales Process</div>
+    <div style="font-size:13px;color:var(--text-muted);">STAR Consultative — six buyer-verified stages. Each stage has an exit gate the buyer must confirm before the deal advances.</div>
+  </div>
+
+  <!-- Funnel nav strip -->
+  <div style="display:flex;gap:0;margin-bottom:28px;border:1px solid var(--border);border-radius:10px;overflow:hidden;overflow-x:auto;scrollbar-width:none;">
+    <div class="sp-funnel-btn sp-active" onclick="spScroll(1,this)">
+      <span>01 Lead Gen</span><span class="sp-prob">10%</span>
+    </div>
+    <div class="sp-funnel-btn" onclick="spScroll(2,this)">
+      <span>02 Contact</span><span class="sp-prob">20%</span>
+    </div>
+    <div class="sp-funnel-btn" onclick="spScroll(3,this)">
+      <span>03 Discovery</span><span class="sp-prob">50%</span>
+    </div>
+    <div class="sp-funnel-btn" onclick="spScroll(4,this)">
+      <span>04 Present</span><span class="sp-prob">60%</span>
+    </div>
+    <div class="sp-funnel-btn" onclick="spScroll(5,this)">
+      <span>05 Close</span><span class="sp-prob">95%</span>
+    </div>
+    <div class="sp-funnel-btn" onclick="spScroll(6,this)">
+      <span>06 Account Mgmt</span>
+    </div>
+  </div>
+
+  <!-- Stage 1 -->
+  <div class="sp-stage" id="sp-stage-1">
+    <div class="sp-head" onclick="spToggle(this)" aria-expanded="true">
+      <div class="sp-num">01</div>
+      <div class="sp-info">
+        <div class="sp-title">Lead Generation</div>
+        <div class="sp-obj">Identify and qualify leads within your target market and research the decision maker before making contact.</div>
+      </div>
+      <div class="sp-pills">
+        <span class="sp-pill sp-pill-prob">10% to close</span>
+        <span class="sp-pill sp-pill-vel">Ongoing</span>
+        <span class="sp-pill sp-pill-kpi">400 leads / mo</span>
+      </div>
+      <svg class="sp-chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sp-body">
+      <div class="sp-gate">
+        <div class="sp-block-label">Exit Gate — buyer-verifiable</div>
+        <p>Lead confirmed as matching your Ideal Customer Profile (ICP) — right industry, size, role, and a plausible reason to change.</p>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">Key Rep Actions</div>
+        <ul class="sp-list">
+          <li>Define ICP and build a target list</li>
+          <li>Research the decision maker (LinkedIn, company site, news)</li>
+          <li>Identify a likely pain or gain to lead with</li>
+          <li>Prepare your Positioning Statement and UVP</li>
+        </ul>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">Deliverable</div>
+        <ul class="sp-list">
+          <li>Qualified contact list with decision-maker name, role, and a one-line hypothesis on their pain</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sp-connector"></div>
+
+  <!-- Stage 2 -->
+  <div class="sp-stage" id="sp-stage-2">
+    <div class="sp-head" onclick="spToggle(this)" aria-expanded="true">
+      <div class="sp-num">02</div>
+      <div class="sp-info">
+        <div class="sp-title">Contact Client</div>
+        <div class="sp-obj">Reach the decision maker, create enough curiosity to earn a meeting, and book the appointment.</div>
+      </div>
+      <div class="sp-pills">
+        <span class="sp-pill sp-pill-prob">20% to close</span>
+        <span class="sp-pill sp-pill-vel">1 day</span>
+        <span class="sp-pill sp-pill-kpi">200 conv → 40 meetings</span>
+      </div>
+      <svg class="sp-chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sp-body">
+      <div class="sp-gate">
+        <div class="sp-block-label">Exit Gate — buyer-verifiable</div>
+        <p>Buyer agrees to a discovery meeting at a confirmed date and time.</p>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">Key Rep Actions</div>
+        <ul class="sp-list">
+          <li>Open with your Positioning Statement</li>
+          <li>Deliver your UVP in 1–2 sentences</li>
+          <li>Ask 1–2 qualifying questions to confirm fit</li>
+          <li>Uncover a compelling reason to meet</li>
+          <li>Book the appointment</li>
+        </ul>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">STAR Qualifying Questions — Situation</div>
+        <div class="sp-qs">
+          <div class="sp-q"><div class="sp-q-label">Situation 1</div><div class="sp-q-text">"How are you currently handling [relevant process/challenge]?"</div></div>
+          <div class="sp-q"><div class="sp-q-label">Situation 2</div><div class="sp-q-text">"What does success look like for you in [area] over the next 12 months?"</div></div>
+        </div>
+      </div>
+      <div class="sp-block sp-full">
+        <div class="sp-block-label">Deliverable</div>
+        <ul class="sp-list">
+          <li>Booked discovery meeting, calendar invite sent, pre-meeting research note</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sp-connector"></div>
+
+  <!-- Stage 3 -->
+  <div class="sp-stage" id="sp-stage-3">
+    <div class="sp-head" onclick="spToggle(this)" aria-expanded="true">
+      <div class="sp-num">03</div>
+      <div class="sp-info">
+        <div class="sp-title">Discovery Meeting</div>
+        <div class="sp-obj">Build rapport, uncover the buyer's real pain or gain, qualify fully using DOUBTS, and book the presentation.</div>
+      </div>
+      <div class="sp-pills">
+        <span class="sp-pill sp-pill-prob">50% to close</span>
+        <span class="sp-pill sp-pill-vel">1 week</span>
+        <span class="sp-pill sp-pill-kpi">40 discovery → 20 presentations</span>
+      </div>
+      <svg class="sp-chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sp-body">
+      <div class="sp-gate">
+        <div class="sp-block-label">Exit Gate — buyer-verifiable</div>
+        <p>Buyer has articulated a clear problem or goal, confirmed the decision process and budget range, and agreed to a presentation meeting.</p>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">STAR Discovery Questions</div>
+        <div class="sp-qs">
+          <div class="sp-q"><div class="sp-q-label">Situation</div><div class="sp-q-text">"Walk me through how you currently [relevant process] — what's working and what isn't?"</div></div>
+          <div class="sp-q"><div class="sp-q-label">Tension</div><div class="sp-q-text">"What's the biggest gap between where you are now and where you want to be?"</div></div>
+          <div class="sp-q"><div class="sp-q-label">Affect</div><div class="sp-q-text">"What's that costing you — in time, revenue, or stress on the team?"</div></div>
+          <div class="sp-q"><div class="sp-q-label">Resolve</div><div class="sp-q-text">"If you could fix that in the next 90 days, what would that be worth to the business?"</div></div>
+        </div>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">DOUBTS Checklist</div>
+        <div class="sp-doubts">
+          <div class="sp-d-item"><span class="sp-d-letter">D</span><div><strong>Decision makers</strong><span>Who signs off?</span></div></div>
+          <div class="sp-d-item"><span class="sp-d-letter">O</span><div><strong>Other stakeholders</strong><span>Who else influences?</span></div></div>
+          <div class="sp-d-item"><span class="sp-d-letter">U</span><div><strong>Understand competition</strong><span>Are they looking at alternatives?</span></div></div>
+          <div class="sp-d-item"><span class="sp-d-letter">B</span><div><strong>Budget</strong><span>Allocated or approved?</span></div></div>
+          <div class="sp-d-item"><span class="sp-d-letter">T</span><div><strong>Timeframe</strong><span>When do they need a solution?</span></div></div>
+          <div class="sp-d-item"><span class="sp-d-letter">S</span><div><strong>Solution fit</strong><span>Have they verbalised your solution could solve it?</span></div></div>
+        </div>
+      </div>
+      <div class="sp-block sp-full">
+        <div class="sp-block-label">Key Rep Actions</div>
+        <ul class="sp-list">
+          <li>Set the agenda and re-state your Positioning Statement and UVP</li>
+          <li>Run STAR questioning: Situation → Tension → Affect → Resolve</li>
+          <li>Cover all DOUBTS gates before advancing</li>
+          <li>Build a preliminary ROI picture if possible</li>
+          <li>Book the presentation with all decision makers confirmed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sp-connector"></div>
+
+  <!-- Stage 4 -->
+  <div class="sp-stage" id="sp-stage-4">
+    <div class="sp-head" onclick="spToggle(this)" aria-expanded="true">
+      <div class="sp-num">04</div>
+      <div class="sp-info">
+        <div class="sp-title">Present Solution</div>
+        <div class="sp-obj">Present a tailored solution to all decision makers, demonstrate measurable ROI, and move to a close or book a close meeting.</div>
+      </div>
+      <div class="sp-pills">
+        <span class="sp-pill sp-pill-prob">60% to close</span>
+        <span class="sp-pill sp-pill-vel">2 weeks</span>
+        <span class="sp-pill sp-pill-kpi">20 presentations → 10 closes</span>
+      </div>
+      <svg class="sp-chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sp-body">
+      <div class="sp-gate">
+        <div class="sp-block-label">Exit Gate — buyer-verifiable</div>
+        <p>Buyer acknowledges the proposed solution addresses their stated problem, all concerns are surfaced, and they agree to a closing conversation or next step.</p>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">Key Rep Actions</div>
+        <ul class="sp-list">
+          <li>Confirm all decision makers are present before starting</li>
+          <li>Re-anchor to the pain or gain uncovered in discovery</li>
+          <li>Present 2–3 options (Good / Better / Best)</li>
+          <li>Uncover and address concerns before leaving</li>
+          <li>Move directly to close or book a close meeting</li>
+        </ul>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">Proposal Structure</div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div class="sp-prop-step"><span class="sp-prop-n">1</span><div><strong>Situation Analysis</strong><p>Background, the gap, implications of inaction, buyer's stated objectives</p></div></div>
+          <div class="sp-prop-step"><span class="sp-prop-n">2</span><div><strong>Proposed Solution</strong><p>Options, your recommendation, USPs specific to their situation</p></div></div>
+          <div class="sp-prop-step sp-prop-last"><span class="sp-prop-n">3</span><div><strong>Cost / Benefit</strong><p>Measurable outcomes, ROI, timeframe for value realisation</p></div></div>
+        </div>
+      </div>
+      <div class="sp-block sp-full">
+        <div class="sp-block-label">Deliverable</div>
+        <ul class="sp-list">
+          <li>Written proposal sent, concerns documented, close meeting booked (if not closing on the day)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sp-connector"></div>
+
+  <!-- Stage 5 -->
+  <div class="sp-stage" id="sp-stage-5">
+    <div class="sp-head" onclick="spToggle(this)" aria-expanded="true">
+      <div class="sp-num">05</div>
+      <div class="sp-info">
+        <div class="sp-title">Closing</div>
+        <div class="sp-obj">Negotiate the most profitable outcome, resolve final concerns, and secure a signed or verbal agreement to proceed.</div>
+      </div>
+      <div class="sp-pills">
+        <span class="sp-pill sp-pill-prob">95% to close</span>
+        <span class="sp-pill sp-pill-vel">2 weeks</span>
+        <span class="sp-pill sp-pill-kpi">10 close meetings / mo</span>
+      </div>
+      <svg class="sp-chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sp-body">
+      <div class="sp-gate">
+        <div class="sp-block-label">Exit Gate — buyer-verifiable</div>
+        <p>Buyer gives verbal or written agreement to proceed. Contract signed or purchase order raised.</p>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">Key Rep Actions</div>
+        <ul class="sp-list">
+          <li>Revisit and address any remaining concerns</li>
+          <li>Use a T-Planner if negotiating on price or terms</li>
+          <li>Hold your position — concede only on low-cost/high-value items</li>
+          <li>Confirm the deal is profitable before agreeing</li>
+          <li>Get agreement to proceed (verbal or signed)</li>
+          <li>If unable to close, book a follow-up with a firm date</li>
+        </ul>
+      </div>
+      <div class="sp-block">
+        <div class="sp-block-label">Negotiation Discipline — STAR Negotiator</div>
+        <ul class="sp-list">
+          <li>Know your walk-away point before the meeting</li>
+          <li>Never make the first concession without getting something in return</li>
+          <li>Silence is a tactic — use it after asking for the business</li>
+        </ul>
+      </div>
+      <div class="sp-block sp-full">
+        <div class="sp-block-label">Deliverable</div>
+        <ul class="sp-list">
+          <li>Signed contract or confirmed verbal agreement, deal logged as Closed Won, handover to Account Management initiated</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sp-connector"></div>
+
+  <!-- Stage 6 -->
+  <div class="sp-stage" id="sp-stage-6">
+    <div class="sp-head" onclick="spToggle(this)" aria-expanded="true">
+      <div class="sp-num">06</div>
+      <div class="sp-info">
+        <div class="sp-title">Account Management</div>
+        <div class="sp-obj">Deliver on promises, protect the relationship, and grow share of wallet.</div>
+      </div>
+      <div class="sp-pills">
+        <span class="sp-pill sp-pill-kpi">QR score &gt; 7 · Referral tracked · Upsell visible</span>
+      </div>
+      <svg class="sp-chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sp-body">
+      <div class="sp-gate">
+        <div class="sp-block-label">Exit Gate — buyer-verifiable</div>
+        <p>Client completes a quarterly review with a satisfaction score of 7 or above AND has been presented with at least one growth opportunity.</p>
+      </div>
+      <div class="sp-block sp-full">
+        <div class="sp-block-label">Rep Roles — Server · Hoarder · Farmer</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:4px;">
+          <div class="sp-role-card"><strong>Server</strong><p>Meet all commitments; ask for referrals and testimonials with measurable 'Gain' stats.</p></div>
+          <div class="sp-role-card"><strong>Hoarder</strong><p>Conduct quarterly reviews; use a scorecard; identify multi-lock opportunities to reduce churn risk.</p></div>
+          <div class="sp-role-card"><strong>Farmer</strong><p>Identify upsell/cross-sell opportunities; treat growth conversations as a return to Stage 2.</p></div>
+        </div>
+      </div>
+      <div class="sp-block sp-full">
+        <div class="sp-block-label">Deliverable</div>
+        <ul class="sp-list">
+          <li>Active Account Plan per client; quarterly review scorecard on file</li>
+          <li>At least one referral or testimonial per account per year</li>
+          <li>Upsell pipeline visible in CRM</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weak gates panel -->
+  <div class="sp-weak-panel" style="margin-top:8px;">
+    <div class="sp-weak-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L2 13h12L8 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v3M8 12v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Where Deals Stall — Top 3 Weak Gates
+    </div>
+    <div class="sp-weak-items">
+      <div class="sp-weak-item">
+        <div class="sp-weak-label">Stage 3 → 4 · Discovery to Presentation</div>
+        <p><strong style="color:var(--text);">Problem:</strong> Rep books the presentation before completing DOUBTS — budget, decision maker, and timeframe unconfirmed.</p>
+        <p class="sp-fix">Fix: Do not advance until the DOUBTS checklist is fully ticked. If budget or decision maker is unknown, stay in Stage 3.</p>
+      </div>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.07);margin:14px 0;">
+      <div class="sp-weak-item">
+        <div class="sp-weak-label">Stage 4 → 5 · Presentation to Close</div>
+        <p><strong style="color:var(--text);">Problem:</strong> Not all decision makers are present at the presentation, so the buyer can't commit.</p>
+        <p class="sp-fix">Fix: All confirmed decision makers must be in the room (or on the call). If they can't make it, reschedule — don't present to a gatekeeper.</p>
+      </div>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.07);margin:14px 0;">
+      <div class="sp-weak-item">
+        <div class="sp-weak-label">Stage 2 → 3 · Contact to Discovery</div>
+        <p><strong style="color:var(--text);">Problem:</strong> Rep books a meeting without uncovering a compelling reason — buyer shows up with no urgency.</p>
+        <p class="sp-fix">Fix: Before booking, get the buyer to name one thing they'd want to solve or improve. That's your hook for the discovery meeting.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /section-salesprocess -->
 
 <!-- Budget Upload Modal -->
 <div id="budget-upload-modal" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;">
@@ -4140,6 +4590,7 @@ function switchTab(name, el) {
   if (name === 'opportunities') { loadDeals().then(renderOpportunities); }
   if (name === 'home') renderHome();
   if (name === 'analytics') { loadDeals().then(renderAnalytics); }
+  if (name === 'salesprocess') { /* static — no load needed */ }
 }
 
 // ── Analytics ────────────────────────────────────────────────────────────────
@@ -5159,6 +5610,21 @@ async function initAll() {
 
 // Boot
 document.addEventListener('DOMContentLoaded', initAll);
+
+// ── Sales Process helpers ──────────────────────────────────────────────────────
+function spToggle(head) {
+  const expanded = head.getAttribute('aria-expanded') === 'true';
+  head.setAttribute('aria-expanded', String(!expanded));
+  const body = head.nextElementSibling;
+  if (expanded) body.classList.add('sp-collapsed');
+  else body.classList.remove('sp-collapsed');
+}
+function spScroll(n, el) {
+  document.querySelectorAll('.sp-funnel-btn').forEach(b => b.classList.remove('sp-active'));
+  el.classList.add('sp-active');
+  const target = document.getElementById('sp-stage-' + n);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 </script>
 </body>
 </html>
