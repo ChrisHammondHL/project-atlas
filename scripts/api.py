@@ -62,6 +62,15 @@ def get_db():
     db = sqlite3.connect(DB_PATH)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
+    # Migrations — safe to run on every connect (IF NOT EXISTS equivalent via try/except)
+    for col_def in [
+        "ALTER TABLE pipeline ADD COLUMN decision_makers TEXT",
+    ]:
+        try:
+            db.execute(col_def)
+            db.commit()
+        except Exception:
+            pass
     return db
 
 
@@ -251,8 +260,8 @@ def create_deal():
             (id, org_id, account_name, account_type, outlet_type, positioning,
              rep, stage, confidence, opportunity_gbp, margin_pct, notes,
              next_action, next_action_date, first_contact_date, close_target_date,
-             created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+             decision_makers, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     """, (
         pid,
         org_id,
@@ -270,6 +279,7 @@ def create_deal():
         data.get('next_action_date'),
         data.get('first_contact_date', date.today().isoformat()),
         data.get('close_target_date'),
+        data.get('decision_makers'),
         now, now
     ))
     db.commit()
@@ -292,7 +302,7 @@ def update_deal(pid):
     fields = ['account_name','account_type','outlet_type','positioning','rep',
               'stage','confidence','opportunity_gbp','potential_gbp','margin_pct','notes',
               'next_action','next_action_date','close_target_date','won_date','lost_reason',
-              'org_id']
+              'org_id','decision_makers']
     updates = []
     params = []
     for f in fields:

@@ -2155,6 +2155,12 @@ select.dr-field option { background: var(--card) !important; color: var(--text) 
           <div class="form-label">Target Close Date</div>
           <input type="date" id="d-close-date">
         </div>
+        <!-- Decision Makers -->
+        <div class="form-group form-full">
+          <div class="form-label" style="margin-bottom:10px;">Decision Makers</div>
+          <div id="d-dm-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" onclick="addDmRow()" style="margin-top:8px;background:rgba(201,168,76,0.08);border:1px dashed rgba(201,168,76,0.3);color:var(--gold);border-radius:8px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;width:100%;">+ Add Decision Maker</button>
+        </div>
         <div class="form-group form-full">
           <div class="form-label">Notes</div>
           <textarea id="d-notes" placeholder="Key contacts, context, history…"></textarea>
@@ -3453,6 +3459,7 @@ async function openDealModal(id) {
   ['d-name','d-org-id','d-rep','d-notes','d-action','d-value','d-margin','d-potential','d-close-date','d-action-date','d-lost-reason'].forEach(f => {
     const el = document.getElementById(f); if(el) el.value = '';
   });
+  renderDmRows('d-dm-list', []);
   document.getElementById('d-confidence').value = 20;
   document.getElementById('d-stage').value = 'PROSPECT';
   document.getElementById('d-account-type').value = 'NEW';
@@ -3480,6 +3487,7 @@ async function openDealModal(id) {
     document.getElementById('d-close-date').value = deal.close_target_date || '';
     document.getElementById('d-lost-reason').value = deal.lost_reason || '';
     toggleLostReason();
+    renderDmRows('d-dm-list', parseDm(deal.decision_makers));
     renderActivityList(deal.activities || []);
   }
 
@@ -3525,6 +3533,7 @@ async function saveDeal() {
     next_action_date: document.getElementById('d-action-date').value||null,
     close_target_date: document.getElementById('d-close-date').value||null,
     lost_reason: document.getElementById('d-lost-reason').value.trim()||null,
+    decision_makers: serializeDm('d-dm-list'),
   };
   // Required field validation
   const required = [
@@ -5263,6 +5272,11 @@ function openOrgDrawer(idxOrName) {
           </div>
         </div>
         <div>
+          <div class="dr-label" style="margin-bottom:8px;">Decision Makers</div>
+          <div id="dr-dm-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" onclick="addDrDmRow()" style="margin-top:6px;background:rgba(201,168,76,0.08);border:1px dashed rgba(201,168,76,0.3);color:#C9A84C;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:600;cursor:pointer;width:100%;">+ Add Decision Maker</button>
+        </div>
+        <div>
           <div class="dr-label">Notes</div>
           <textarea id="dr-notes" placeholder="Key contacts, context, approach…" class="dr-field" style="height:auto;min-height:72px;padding-top:8px;resize:vertical;"></textarea>
         </div>
@@ -5290,8 +5304,10 @@ function openOrgDrawer(idxOrName) {
     document.getElementById('dr-conf-val').textContent = conf + '%';
     if (_drawerDeal.notes) document.getElementById('dr-notes').value = _drawerDeal.notes;
     if (_drawerDeal.next_action) document.getElementById('dr-action').value = _drawerDeal.next_action;
-  } else if (estOpp) {
-    document.getElementById('dr-value').value = estOpp;
+    renderDmRows('dr-dm-list', parseDm(_drawerDeal.decision_makers));
+  } else {
+    renderDmRows('dr-dm-list', []);
+    if (estOpp) document.getElementById('dr-value').value = estOpp;
   }
 
   document.getElementById('org-drawer').classList.add('open');
@@ -5317,6 +5333,7 @@ async function saveDrawerDeal() {
     notes:        document.getElementById('dr-notes').value,
     next_action:  document.getElementById('dr-action').value,
     org_id:       d.id || null,
+    decision_makers: serializeDm('dr-dm-list'),
   };
   // Required field validation
   const drRequired = [
@@ -5610,6 +5627,52 @@ async function initAll() {
 
 // Boot
 document.addEventListener('DOMContentLoaded', initAll);
+
+// ── Decision Makers helpers ────────────────────────────────────────────────────
+function parseDm(raw) {
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch { return []; }
+}
+
+function renderDmRows(containerId, rows) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  (rows.length ? rows : []).forEach((dm, i) => {
+    wrap.appendChild(_dmRow(containerId, dm.name || '', dm.role || ''));
+  });
+}
+
+function _dmRow(containerId, name, role) {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;';
+  row.innerHTML = `
+    <input class="dm-name" value="${name.replace(/"/g,'&quot;')}" placeholder="Name" style="background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;outline:none;font-family:inherit;">
+    <input class="dm-role" value="${role.replace(/"/g,'&quot;')}" placeholder="Role / Title" style="background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;outline:none;font-family:inherit;">
+    <button type="button" onclick="this.parentElement.remove()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:16px;line-height:1;flex-shrink:0;">×</button>
+  `;
+  return row;
+}
+
+function addDmRow() {
+  const wrap = document.getElementById('d-dm-list');
+  if (wrap) wrap.appendChild(_dmRow('d-dm-list', '', ''));
+}
+
+function addDrDmRow() {
+  const wrap = document.getElementById('dr-dm-list');
+  if (wrap) wrap.appendChild(_dmRow('dr-dm-list', '', ''));
+}
+
+function serializeDm(containerId) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return null;
+  const rows = [...wrap.querySelectorAll('div')].map(r => ({
+    name: r.querySelector('.dm-name')?.value.trim() || '',
+    role: r.querySelector('.dm-role')?.value.trim() || '',
+  })).filter(r => r.name || r.role);
+  return rows.length ? JSON.stringify(rows) : null;
+}
 
 // ── Sales Process helpers ──────────────────────────────────────────────────────
 function spToggle(head) {
