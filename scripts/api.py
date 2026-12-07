@@ -44,6 +44,8 @@ USERS = {
     'ian':      {'password': generate_password_hash('Henri2026'), 'name': 'Ian Holtedahl-Finlay',   'role': 'rep', 'rep': 'Ian Holtedahl-Finlay'},
     'ian.holtedahl-finlay@henrilloyd.com': {'password': generate_password_hash('12345678'), 'name': 'Ian Holtedahl-Finlay', 'role': 'rep', 'rep': 'Ian Holtedahl-Finlay'},
     'riccardo': {'password': generate_password_hash('Henri2026'), 'name': 'Riccardo Colla',         'role': 'rep', 'rep': 'Riccardo Colla'},
+    # Test / demo accounts
+    'testhl63': {'password': generate_password_hash('PassHL63'), 'name': 'Test User',             'role': 'manager', 'rep': None},
 }
 
 
